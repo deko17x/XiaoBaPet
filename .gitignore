@@ -1,0 +1,18 @@
+# Compiled outputs & binaries
+*.exe
+*.pdb
+*.dll
+bin/
+obj/
+
+# Logs & local user settings
+*.log
+*.ini
+xiaoba_fatal.txt
+
+# Editor / OS metadata
+.vs/
+*.user
+Thumbs.db
+.DS_Store
+desktop.ini
