@@ -119,6 +119,10 @@ In Windows PowerShell at the repository root:
 
 It automatically locates the `.NET Framework 4.x` C# compiler (`Framework64`, falling back to `Framework`) and builds `XiaoBaPet.exe` (x86). See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and [SECURITY.md](SECURITY.md).
 
+## Support ⭐
+
+If Hachiware kept you company while typing, listening to music, or working late, please consider leaving a **⭐ Star** at the top right — it really helps keep the project going! 🐾
+
 ## License & Copyright Notice
 
 - Source code: **MIT License** ([LICENSE](LICENSE)).

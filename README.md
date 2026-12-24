@@ -146,6 +146,10 @@
 - 安全说明：[SECURITY.md](SECURITY.md)
 - 提交问题与建议：[Issues](https://github.com/deko17x/XiaoBaPet/issues)
 
+## 支持一下 ⭐
+
+如果小八有陪你度过一段敲键盘、听歌或深夜加班的时光，欢迎在页面右上角顺手点一颗 **⭐ Star**！这是开源作者继续画新动作、做新配饰的最大动力 🐾
+
 ## 开源协议与版权声明
 
 - 源代码采用 **MIT License**，详见 [LICENSE](LICENSE)。
