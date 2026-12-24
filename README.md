@@ -6,7 +6,7 @@
   <p>简体中文 | <a href="README.en.md">English</a></p>
 
   <p>
-    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" />
+    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square" />
     <img alt="Size" src="https://img.shields.io/badge/Size-~266%20KB%20%E5%8D%95%E6%96%87%E4%BB%B6-2EA44F?style=flat-square" />
     <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
     <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
@@ -50,6 +50,17 @@
 
 > **录屏前请留意**　因为画面上的键帽会随按键高亮，共享屏幕、录屏或输入敏感信息前，建议右键托盘图标退出（隐藏后程序仍在运行）。
 
+### 操作速查
+
+| 操作 | 效果 |
+| --- | --- |
+| 左键拖动 | 移动小八位置 |
+| 滚轮 / 长按右键上下拖 | 缩放大小（支持连续缩放） |
+| 鼠标在头顶轻轻左右蹭 | 摸头飘爱心 |
+| 右键小八 | 打开菜单（动作、外观配饰、番茄钟、性能） |
+| `Ctrl + Alt + H` | 切换鼠标穿透 |
+| 左键 / 右键托盘小八 | 隐藏或显示 / 全屏自动隐身、自启、退出 |
+
 ## 番茄钟与久坐提醒
 
 右键打开「番茄钟与休息」：
@@ -74,9 +85,15 @@
 
 **不记录输入内容、不联网、不上传任何数据。**
 
-程序使用系统级键鼠钩子，仅用于在后台响应其他窗口的打字和鼠标移动，驱动小八爪子动作与键帽高亮；听歌检测仅读取默认播放设备的本地音量峰值。本地配置文件 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存你的外观偏好、日期，以及敲击和点击的总次数。全部源码在本仓库公开，欢迎随时审阅或自行编译。
+程序使用系统级键鼠钩子，仅用于在后台响应其他窗口的打字和鼠标移动，驱动小八爪子动作与键帽高亮；听歌检测仅读取默认播放设备的本地音量峰值。本地配置文件 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存你的外观偏好、日期，以及敲击和点击的总次数。全部源码在本仓库公开，欢迎随时审阅或自行编译。安全说明与漏洞报告方式见 [SECURITY.md](SECURITY.md)。
 
 ## 常见问题 (FAQ)
+
+<details>
+<summary><b>和常见的 Shimeji 桌宠有什么区别？</b></summary>
+<br />
+常见的小八 Shimeji 网盘整合包通常需要解压多文件目录并安装 Java 运行库；XiaoBaPet 是 <b>266 KB 单文件免安装</b>（无需 Java），定位为「桌面陪伴搭子」——聚焦打字/挪鼠标同步、听歌戴耳机、晚十点睡衣台灯、番茄钟与久坐提醒，且源码 100% 公开、纯离线运行。
+</details>
 
 <details>
 <summary><b>双击提示「Windows 已保护你的电脑」（SmartScreen）或杀软误报怎么办？</b></summary>
@@ -126,6 +143,7 @@
 
 - 贡献指南与自检命令：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
+- 安全说明：[SECURITY.md](SECURITY.md)
 - 提交问题与建议：[Issues](https://github.com/deko17x/XiaoBaPet/issues)
 
 ## 开源协议与版权声明

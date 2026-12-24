@@ -46,7 +46,7 @@ jobs:
         shell: pwsh
         run: |
           $hash = (Get-FileHash .\XiaoBaPet.exe -Algorithm SHA256).Hash
-          "$hash  XiaoBaPet.exe" | Out-File -FilePath .\SHA256SUMS.txt -Encoding ascii -NoNewline
+          "$hash  XiaoBaPet.exe" | Out-File -FilePath .\SHA256SUMS.txt -Encoding ascii
           Write-Host "Generated SHA256SUMS.txt: $hash"
 
       - name: Create or update draft release

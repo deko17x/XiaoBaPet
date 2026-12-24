@@ -6,7 +6,7 @@
   <p><a href="README.md">简体中文</a> | English</p>
 
   <p>
-    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" />
+    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square" />
     <img alt="Size" src="https://img.shields.io/badge/Size-~266%20KB%20Portable-2EA44F?style=flat-square" />
     <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
     <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
@@ -48,13 +48,30 @@
 3. **Controls**: Left-drag to move, scroll wheel (or hold right-click and drag up/down) to resize, move the cursor gently over the head for hearts, right-click for themes/accessories/Pomodoro, and press `Ctrl + Alt + H` to toggle click-through.
 4. **Recording reminder**: Keycaps highlight as you type — exit from the tray icon before screen-sharing or entering sensitive information.
 
+### Quick Controls
+
+| Input | Action |
+| --- | --- |
+| Left-drag | Move the pet |
+| Scroll wheel / hold right-click drag | Resize smoothly |
+| Move cursor gently across head | Pet head &amp; spawn hearts |
+| Right-click pet | Menu (actions, themes, Pomodoro, settings) |
+| `Ctrl + Alt + H` | Toggle click-through |
+| Left / right-click tray icon | Show or hide / auto-hide, startup, exit |
+
 ## Privacy
 
 **Zero keylogging, zero network access, zero telemetry.**
 
-Global keyboard/mouse hooks are used solely in-memory to animate paws and highlight keycaps; audio detection reads only the local playback device's peak meter. `%LOCALAPPDATA%\XiaoBaPet\settings.ini` stores only UI preferences, date, and aggregate key/click counts.
+Global keyboard/mouse hooks are used solely in-memory to animate paws and highlight keycaps; audio detection reads only the local playback device's peak meter. `%LOCALAPPDATA%\XiaoBaPet\settings.ini` stores only UI preferences, date, and aggregate key/click counts. See [SECURITY.md](SECURITY.md) for the security policy.
 
 ## FAQ
+
+<details>
+<summary><b>How is this different from Shimeji desktop pets?</b></summary>
+<br />
+Traditional Shimeji packs usually require extracting large folders and installing a Java runtime. XiaoBaPet is a <b>~266 KB single portable executable</b> (no Java needed) focused on desk companionship — live typing/mouse sync, headphones for music, night lamp pajamas, and Pomodoro/break reminders — with 100% open, offline code.
+</details>
 
 <details>
 <summary><b>Windows SmartScreen ("Windows protected your PC") or antivirus warning?</b></summary>
@@ -100,7 +117,7 @@ In Windows PowerShell at the repository root:
 .\build.ps1
 ```
 
-It automatically locates the `.NET Framework 4.x` C# compiler (`Framework64`, falling back to `Framework`) and builds `XiaoBaPet.exe` (x86). See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+It automatically locates the `.NET Framework 4.x` C# compiler (`Framework64`, falling back to `Framework`) and builds `XiaoBaPet.exe` (x86). See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and [SECURITY.md](SECURITY.md).
 
 ## License & Copyright Notice
 

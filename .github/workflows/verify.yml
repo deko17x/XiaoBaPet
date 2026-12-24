@@ -41,6 +41,16 @@ jobs:
             }
           }
 
+      - name: Upload visual self-test artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-self-test-pngs
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}\xiaoba-desk.png
+            ${{ runner.temp }}\xiaoba-actions.png
+            ${{ runner.temp }}\xiaoba-props.png
+
       - name: Record build summary
         shell: pwsh
         run: |
