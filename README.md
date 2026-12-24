@@ -1,33 +1,58 @@
-# 小八桌宠 · XiaoBaPet
+<div align="center">
+  <img src="images/icon.png" width="96" alt="XiaoBaPet" />
+  <h1>小八桌宠 · XiaoBaPet</h1>
+  <p>小八陪你敲键盘、听歌、开番茄钟 · 266 KB 单文件免安装 Windows 桌宠</p>
 
-你敲键盘，小八跟着敲。放首歌，松开键鼠几秒，它会抱起手机戴上耳机。晚上十点，它换好睡衣，点亮桌边的小灯。
+  <p>简体中文 | <a href="README.en.md">English</a></p>
+
+  <p>
+    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" />
+    <img alt="Size" src="https://img.shields.io/badge/Size-~266%20KB%20%E5%8D%95%E6%96%87%E4%BB%B6-2EA44F?style=flat-square" />
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/deko17x/XiaoBaPet/verify.yml?branch=main&style=flat-square&label=CI" /></a>
+    <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/deko17x/XiaoBaPet?style=flat-square" /></a>
+  </p>
+
+  <p>
+    ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">直接下载最新版 XiaoBaPet.exe</a></b> ·
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest">查看 Releases 与 SHA-256 校验</a> ·
+    <a href="#常见问题-faq">安全提示与 FAQ</a>
+  </p>
+</div>
 
 <p align="center">
   <img src="images/demo.gif" alt="小八桌宠动态演示：敲键盘、戴耳机听歌、晚上十点睡衣小台灯" width="520" />
 </p>
 
-**Windows 版免费下载**　打开本仓库的 **[Releases](https://github.com/deko17x/XiaoBaPet/releases/latest)**，展开 **Assets**，下载 **XiaoBaPet.exe**。双击运行，无需安装。运行环境为 .NET Framework 4.x。
+> **非官方粉丝作品**，免费、非商业。代码采用 MIT 许可，角色与素材权利归原作者及相应权利人所有，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
-> **关于 Windows 安全提示（SmartScreen）**　本程序为个人开源小工具，未购买付费代码签名证书，且需要全局键鼠事件驱动小八动画。因此双击时 Windows 可能会弹出「Windows 已保护你的电脑」或个别杀软提示未知发布者。如果你是从本仓库 Releases 下载并核对了 SHA-256，可点击「**更多信息 → 仍要运行**」。源码全部公开，也可以自行运行 `.\build.ps1` 编译。
+## 核心亮点
 
-非官方粉丝作品，免费、非商业。代码采用 MIT 许可，角色与素材权利另计，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+- **266 KB 单文件免安装**：无需解压网盘大包、无需安装 Java 或额外运行库，依赖 Windows 自带 `.NET Framework 4.x`，双击即用。
+- **纯离线、不联网**：不记录输入正文、不上传任何数据，源码全部公开并由 GitHub Actions 自动构建验证。
+- **键鼠实时联动**：你敲键盘，小八双爪跟着敲并高亮键帽；你挪鼠标，它也同步学你。
+- **放首歌自动戴耳机**：检测本地播放音量，松开键鼠约 3.5 秒后自动抱起手机戴耳机听歌。
+- **晚十点换睡衣亮台灯**：本地时间 `22:00–05:30` 自动切换夜间造型，也可在菜单中设为常开。
+- **番茄钟与久坐提醒**：支持 25/5 分钟番茄钟、45/10 分钟长专注与默认开启的 45 分钟久坐提醒，到点伸懒腰端茶/拉面。
+- **低占用自适应帧率**：缓存桌面键盘图像，清醒待机降至 20 FPS，睡眠时刷新更低，支持全屏自动隐身与鼠标穿透。
 
 | 跟着打字 | 一起听歌 | 晚上十点 |
 | :---: | :---: | :---: |
 | ![小八双爪敲键盘](images/typing.png) | ![戴耳机抱着手机的小八](images/music.png) | ![穿睡衣的小八和小台灯](images/night.png) |
 
-> **录屏前请留意**　程序会响应全局键鼠事件，画面上的键帽高亮可能透露按键。共享屏幕或输入敏感信息前，建议右键托盘图标退出。隐藏后程序仍在运行。
+## 快速上手
 
-## 第一次见面
+1. **下载与启动**：从 [Releases](https://github.com/deko17x/XiaoBaPet/releases/latest) 的 **Assets** 下载 `XiaoBaPet.exe`（可同时对照 `SHA256SUMS.txt` 校验），放到固定文件夹双击运行。`Source code` 压缩包供自行编译。
+2. **摆好小桌子**：左键拖动位置，滚轮或「长按右键上下拖」连续缩放。打开记事本打几个字、动动鼠标，看看小八的爪子。
+3. **摸头与互动**：鼠标在头顶轻轻左右蹭，会飘出爱心。右键打开「逗逗小八」可拍照、开心跳；「外观与配饰」可换桌型、坐姿、主题、配饰和镜像翻转。
+4. **鼠标穿透与托盘**：轻按 `Ctrl + Alt + H` 切换鼠标穿透；左键点任务栏托盘小八可隐藏/显示，右键可设全屏自动隐身、开机自启或退出。
 
-1. **启动**　把 XiaoBaPet.exe 放在固定文件夹，按发布页说明核对 SHA-256，再双击。更新前先退出旧版。Source code 压缩包供自行编译使用。
-2. **摆好小桌子**　左键拖动，滚轮缩放。打开记事本打几个字，再动动鼠标，看看小八的爪子。
-3. **摸摸头**　鼠标在头顶轻轻左右蹭，会飘出爱心。右键打开「逗逗小八」，还能拍照、开心跳。
-4. **找回小八**　点不到时轻按一次 Ctrl + Alt + H 切换鼠标穿透。看不到时，先点任务栏托盘里的小八图标。
+> **录屏前请留意**　因为画面上的键帽会随按键高亮，共享屏幕、录屏或输入敏感信息前，建议右键托盘图标退出（隐藏后程序仍在运行）。
 
-## 两种休息提醒怎么选
+## 番茄钟与久坐提醒
 
-右键打开「番茄钟与休息」。
+右键打开「番茄钟与休息」：
 
 | 想怎么用 | 选哪一项 | 什么时候提醒 |
 | --- | --- | --- |
@@ -35,24 +60,15 @@
 | 留一整段时间工作 | 开始长专注 | 专注 45 分钟，休息 10 分钟 |
 | 不想手动开计时 | 45分钟久坐提醒（默认开启） | 没开番茄钟时，键鼠活跃累计约 45 分钟，等你停手再提醒 |
 
-番茄钟会循环，在原菜单选择「停止番茄钟」即可。计时期间，久坐提醒暂停累计。单纯打开程序挂着或一直看视频，不会固定每隔 45 分钟提醒一次。
+番茄钟会循环，在原菜单选择「停止番茄钟」即可；计时期间久坐提醒暂停累计。单纯打开程序挂着或一直看视频，不会固定每隔 45 分钟提醒一次。小八会先伸懒腰，再端茶或端面，想直接预览可选「立刻预览休息提醒」。
 
-小八会先伸懒腰，再端茶或端面。只想看看动作时可选「立刻预览休息提醒」。
+## 听歌联动与常用设置
 
-## 怎么让小八陪我听歌
-
-右键打开「陪伴与性能」，确认勾选「检测到音乐时抱手机听歌」。播放一首歌或有声音的视频，默认设置下，键盘和鼠标都停用约 3.5 秒，等当前动作结束。程序根据电脑播放音量触发，声音太小可能没有反应。
+右键打开「陪伴与性能」，确认勾选「检测到音乐时抱手机听歌」。播放歌曲或有声视频，默认设置下键鼠都停用**约 3.5 秒**、等当前动作结束后触发（读取本地播放音量峰值，声音太小可能不触发）。
 
 - 想一边移动鼠标一边听？取消「听歌时移动鼠标也回桌」。
-- 想在安静时也看到耳机？选「外观与配饰 → 随身配饰 → 空闲时戴耳机听歌」。恢复自动模式时换回「无（纯净经典）」。
-
-## 桌面操作
-
-- 长按右键上下拖动可连续缩放。「外观与配饰」可换桌型、坐姿、桌面主题、配饰或镜像翻转。
-- Ctrl + Alt + H 切换鼠标穿透。点不到小八时再按一次，也可右键托盘图标取消穿透。
-- 左键点托盘图标隐藏或显示，右键可设置全屏自动隐身、开机自启或退出。隐藏后程序仍在运行。
-- 睡衣和台灯默认按本地时间 22:00 至次日 05:30 开启。「外观与配饰」可设常开。
-- 「陪伴与性能」可关闭闲置随机动作、调整气泡和帧率。卡顿时可先降低帧率上限。
+- 想在安静时也看到耳机？选「外观与配饰 → 随身配饰 → 空闲时戴耳机听歌」；恢复自动模式时换回「无（纯净经典）」。
+- 卡顿时可在「陪伴与性能」降低帧率上限、关闭闲置随机动作或调整气泡。
 
 ## 输入与隐私
 
@@ -60,19 +76,59 @@
 
 程序使用系统级键鼠钩子，仅用于在后台响应其他窗口的打字和鼠标移动，驱动小八爪子动作与键帽高亮；听歌检测仅读取默认播放设备的本地音量峰值。本地配置文件 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存你的外观偏好、日期，以及敲击和点击的总次数。全部源码在本仓库公开，欢迎随时审阅或自行编译。
 
-录屏或共享屏幕时，键帽高亮可能暴露按键，输入敏感信息前建议从托盘退出。
+## 常见问题 (FAQ)
 
-## 排查与移除
+<details>
+<summary><b>双击提示「Windows 已保护你的电脑」（SmartScreen）或杀软误报怎么办？</b></summary>
+<br />
+本程序为个人开源小工具，未购买付费代码签名证书，且包含用于驱动动画的全局键鼠钩子，因此 Windows 第一次可能会拦截，个别杀毒软件也可能出现启发式误报。确认是从本仓库 <b>Releases</b> 下载并与 <code>SHA256SUMS.txt</code> 核对无误后，在弹窗点击「<b>更多信息 → 仍要运行</b>」即可。源码完全公开，也可以自行运行 <code>.\build.ps1</code> 编译。
+</details>
 
-- **双击提示未知发布者 / 拦住不让跑？** 未购买付费代码签名，核对 SHA-256 无误后，在 SmartScreen 弹窗点「更多信息 → 仍要运行」。
-- **双击没显示？** 先看托盘折叠区，点击小八。若已启动旧版，先退出旧版。全屏时检查自动隐身设置。
-- **闪退或打不开？** 可打开 `%TEMP%\xiaoba_fatal.txt` 查看异常信息；提交 Issue 时请先遮挡用户名路径。
-- **更新与配置**　更新前取消开机自启，退出旧版，启动新文件后按需重新勾选。设置位于 `%LOCALAPPDATA%\XiaoBaPet\settings.ini`，重置前请先退出并备份。
-- **移除**　取消开机自启，从托盘退出，再直接删除 XiaoBaPet.exe（无安装残留；不需要旧设置时也可一并删除上述配置目录）。
-- 反馈问题请附 Windows 版本、显示缩放、操作步骤和预期效果，截图请遮挡个人信息。
+<details>
+<summary><b>听歌没有戴耳机？</b></summary>
+<br />
+请确认右键「陪伴与性能」中已勾选「检测到音乐时抱手机听歌」，电脑有实际播放声音（非静音或极小音量），并且松开键盘与鼠标等待约 3.5 秒、等当前动作结束。
+</details>
 
-## 开发与素材
+<details>
+<summary><b>点不到小八 / 窗口不见了怎么办？</b></summary>
+<br />
+点不到时轻按一次 <code>Ctrl + Alt + H</code> 关闭鼠标穿透，或右键托盘小八取消穿透。看不到窗口时，先检查任务栏托盘折叠区里的小八图标（点击显示/隐藏）；全屏应用下请检查「全屏自动隐身」设置；若启动过旧版，请先退出旧版。
+</details>
 
-在 Windows PowerShell 的源码根目录执行 `.\build.ps1`，脚本会自动查找 `.NET Framework 4.x` 编译器（优先 64 位目录，缺失时回退 32 位目录）生成 x86 程序。请在单独目录编译，以免覆盖当前正在运行的版本。贡献说明见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+<details>
+<summary><b>闪退或打不开怎么办？</b></summary>
+<br />
+异常退出时程序会自动写入 <code>%TEMP%\xiaoba_fatal.txt</code>。提 Issue 时可粘贴其中报错信息（请先遮挡个人信息与用户名路径），并附上 Windows 版本、显示缩放比例和复现步骤。
+</details>
 
-代码许可采用 MIT（见 [LICENSE](LICENSE)）。小八及 Chiikawa 相关角色归原作者及相应权利人所有，本项目与官方无关联，代码许可不代表授予角色、图标或第三方素材的使用权（见 [NOTICE](NOTICE)）。
+<details>
+<summary><b>如何更新、备份设置或彻底卸载？</b></summary>
+<br />
+更新前请先取消旧版开机自启并从托盘退出；需要保留设置时备份 <code>%LOCALAPPDATA%\XiaoBaPet\settings.ini</code>。彻底卸载只需取消自启、从托盘退出，然后直接删除 <code>XiaoBaPet.exe</code>（若无需保留设置可一并删除上述配置目录）。
+</details>
+
+<details>
+<summary><b>是否支持 macOS / Linux / 手机？</b></summary>
+<br />
+目前仅支持 Windows 10 / 11（依赖 <code>.NET Framework 4.x</code> 与 Win32 接口），暂未适配 macOS、Linux 或移动端。
+</details>
+
+## 自行编译与贡献
+
+在 Windows PowerShell 的源码根目录执行：
+
+```powershell
+.\build.ps1
+```
+
+脚本会自动查找 `.NET Framework 4.x` 编译器（优先 `Framework64`，缺失时回退 32 位 `Framework`）生成 x86 单文件 `XiaoBaPet.exe`。请在单独目录编译，以免覆盖正在运行的版本。
+
+- 贡献指南与自检命令：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 更新日志：[CHANGELOG.md](CHANGELOG.md)
+- 提交问题与建议：[Issues](https://github.com/deko17x/XiaoBaPet/issues)
+
+## 开源协议与版权声明
+
+- 源代码采用 **MIT License**，详见 [LICENSE](LICENSE)。
+- 小八（Hachiware）及吉伊卡哇（Chiikawa）相关角色归原作者 Nagano（ナガノ）及相应权利人所有。本项目为非官方、免费、非商业的粉丝作品，代码许可不代表授予角色、图标或第三方素材的使用权，详见 [NOTICE](NOTICE)。

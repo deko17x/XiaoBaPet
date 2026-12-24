@@ -1,0 +1,74 @@
+name: 🐛 问题反馈 / Bug Report
+description: 报告启动、显示、键鼠联动或听歌异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先查看 [README 常见问题](https://github.com/deko17x/XiaoBaPet#常见问题-faq)（包含 SmartScreen 提示、听歌没反应、穿透恢复等说明）。
+  - type: input
+    id: version
+    attributes:
+      label: 小八版本
+      description: 托盘右键或 Release 页面可查看版本号
+      placeholder: v1.0.0
+      value: v1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows 版本
+      options:
+        - Windows 11
+        - Windows 10
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: dpi
+    attributes:
+      label: 显示缩放比例
+      options:
+        - 100%
+        - 125%
+        - 150%
+        - 175%
+        - 200%
+        - 多屏不同缩放
+    validations:
+      required: true
+  - type: checkboxes
+    id: scene
+    attributes:
+      label: 使用场景（可多选）
+      options:
+        - label: 多显示器
+        - label: 全屏应用 / 游戏
+        - label: 开启了鼠标穿透（Ctrl + Alt + H）
+        - label: 开启了开机自启
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 XiaoBaPet.exe
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期与实际表现
+      placeholder: 预期会怎样，实际发生了什么？
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 崩溃日志 %TEMP%\xiaoba_fatal.txt（如启动失败或闪退）
+      description: 如附日志或截图，请先遮挡个人信息、用户名路径、键帽高亮和敏感窗口。无需提供输入内容或完整配置文件。
+      render: text
+    validations:
+      required: false

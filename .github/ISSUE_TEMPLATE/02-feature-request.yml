@@ -1,0 +1,19 @@
+name: ✨ 功能或配饰建议 / Feature Request
+description: 提出新动作、配饰、桌面主题或交互改进想法
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想要什么功能 / 配饰？
+      placeholder: 简单描述你的想法，比如新的小动作、桌型或休息提醒方式
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 使用场景说明（可选）
+      placeholder: 在什么情况下你会用到它？
+    validations:
+      required: false

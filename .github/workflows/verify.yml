@@ -1,0 +1,52 @@
+name: Build & Verify
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build XiaoBaPet.exe
+        shell: pwsh
+        run: |
+          .\build.ps1
+          if (-not (Test-Path .\XiaoBaPet.exe)) {
+            throw "XiaoBaPet.exe was not generated"
+          }
+
+      - name: Run offline visual self-tests
+        shell: pwsh
+        run: |
+          $desk = Join-Path $env:RUNNER_TEMP "xiaoba-desk.png"
+          $actions = Join-Path $env:RUNNER_TEMP "xiaoba-actions.png"
+          $props = Join-Path $env:RUNNER_TEMP "xiaoba-props.png"
+
+          $p1 = Start-Process -FilePath .\XiaoBaPet.exe -ArgumentList "--desk-check `"$desk`"" -Wait -PassThru -NoNewWindow
+          $p2 = Start-Process -FilePath .\XiaoBaPet.exe -ArgumentList "--sheet `"$actions`" 0.75 4 `"typing,pet,rub,startle,think,blep,celebrate,photo,smile,tear,yawn,music`"" -Wait -PassThru -NoNewWindow
+          $p3 = Start-Process -FilePath .\XiaoBaPet.exe -ArgumentList "--props `"$props`"" -Wait -PassThru -NoNewWindow
+
+          if ($p1.ExitCode -ne 0 -or $p2.ExitCode -ne 0 -or $p3.ExitCode -ne 0) {
+            throw "Self-test failed: desk=$($p1.ExitCode), sheet=$($p2.ExitCode), props=$($p3.ExitCode)"
+          }
+          foreach ($f in @($desk, $actions, $props)) {
+            if (-not (Test-Path $f) -or (Get-Item $f).Length -le 0) {
+              throw "Missing or empty output: $f"
+            }
+          }
+
+      - name: Record build summary
+        shell: pwsh
+        run: |
+          $fi = Get-Item .\XiaoBaPet.exe
+          $hash = (Get-FileHash .\XiaoBaPet.exe -Algorithm SHA256).Hash
+          "### Build Summary" >> $env:GITHUB_STEP_SUMMARY
+          "- File: ``XiaoBaPet.exe``" >> $env:GITHUB_STEP_SUMMARY
+          "- Size: **$('{0:N0}' -f $fi.Length)** bytes ($([math]::Round($fi.Length / 1024)) KiB)" >> $env:GITHUB_STEP_SUMMARY
+          "- SHA-256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY
