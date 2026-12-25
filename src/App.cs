@@ -257,7 +257,7 @@ sealed class Settings
     public bool Side, Square, Mirror;
     public double X = 200, Y = 200, Scale = 0.75, Opacity = 1.0;
     public bool TopMost = true, ClickThrough, AutoStart;
-    public bool MouseReturns=true, IdleActions=true;
+    public bool MouseReturns=true, IdleActions=true, Quick=true;
     public bool AutoHideFs = false, Audio = true, BreakRemind = true;
     public bool NightCompanion;
     public static bool NightAt(DateTime local)
@@ -297,6 +297,7 @@ sealed class Settings
                 else if (k == "autostart") s.AutoStart = v == "1";
                 else if (k == "autohide_fs") s.AutoHideFs = v == "1";
                 else if (k == "mouse_returns") s.MouseReturns = v=="1";
+                else if (k == "quick_bar") s.Quick=v=="1";
                 else if (k == "idle_actions") s.IdleActions = v=="1";
                 else if (k == "audio") s.Audio = v == "1";
                 else if (k == "break_remind") s.BreakRemind = v == "1";
@@ -352,6 +353,7 @@ sealed class Settings
             sb.Append("autostart=").Append(AutoStart ? 1 : 0).Append('\n');
             sb.Append("autohide_fs=").Append(AutoHideFs ? 1 : 0).Append('\n');
             sb.Append("mouse_returns=").Append(MouseReturns ? 1 : 0).AppendLine();
+            sb.Append("quick_bar=").Append(Quick ? 1 : 0).AppendLine();
             sb.Append("idle_actions=").Append(IdleActions ? 1 : 0).AppendLine();
             sb.Append("audio=").Append(Audio ? 1 : 0).Append('\n');
             sb.Append("break_remind=").Append(BreakRemind ? 1 : 0).Append('\n');
@@ -372,7 +374,7 @@ sealed class Settings
     }
 }
 
-sealed class PetWindow : IDisposable
+sealed partial class PetWindow : IDisposable
 {
     public readonly Brain Br;
     public readonly Settings St;
@@ -485,6 +487,7 @@ sealed class PetWindow : IDisposable
         AddTrayIcon();
         SetTopMost(St.TopMost);
         InstallHooks();
+        hotkey=RegisterHotKey(Handle,71,0x4003,0x50);
 
         sw.Start();
         pacer=new Thread(PaceFrames){IsBackground=true,Name="Frame pacing"};
@@ -539,6 +542,7 @@ sealed class PetWindow : IDisposable
 
     IntPtr WndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
+        if (hwnd!=Handle && Handle!=IntPtr.Zero)return QuickProc(hwnd,msg,wParam,lParam);
         if (taskbarCreatedMsg != 0 && msg == taskbarCreatedMsg)
         {
             trayAdded = false;
@@ -551,9 +555,15 @@ sealed class PetWindow : IDisposable
                 Interlocked.Exchange(ref framePending,0);
                 OnFrameTick();
                 return IntPtr.Zero;
+            case 0x0312:
+                if(wParam.ToInt64()==71)RandomCard();
+                return IntPtr.Zero;
+            case 0x208:
+                RandomCard();return IntPtr.Zero;
             case Native.WM_TIMER:
-                int id = wParam.ToInt32();
-                if (id == ID_HOLD) BeginResize();
+                int id = unchecked((int)wParam.ToInt64());
+                if(id==6 && pendingClick)SingleClick();
+                else if (id == ID_HOLD) BeginResize();
                 else if (id == ID_SLOW) OnSlowTick();
                 else if (id == ID_STATS) { SyncStatsToSettings(); St.Save(); }
                 else if (id == ID_DEBOUNCE) { Native.KillTimer(Handle, (IntPtr)ID_DEBOUNCE); UpdatePixelSize(scale, true); RenderNow(); }
@@ -592,10 +602,13 @@ sealed class PetWindow : IDisposable
                     {
                         ResizeTo(p.Y);
                     }
-                    else if (leftDown && (wParam.ToInt32() & Native.MK_LBUTTON) != 0)
+                    else if (leftDown && (unchecked((int)wParam.ToInt64()) & Native.MK_LBUTTON) != 0)
                     {
                         int dx = p.X - startMouseX, dy = p.Y - startMouseY;
-                        if (!dragging && Math.Abs(dx) + Math.Abs(dy) > 5) dragging = true;
+                        if (!dragging && Math.Abs(dx) + Math.Abs(dy) > 5){
+                        dragging=true;HideQuick();pendingClick=false;Native.KillTimer(Handle,(IntPtr)6);
+                        Br.SetCarried(true);Wake();
+                    }
                         if (dragging) { winX = startWinX + dx; winY = startWinY + dy; RenderNow(); }
                     }
                 }
@@ -605,19 +618,26 @@ sealed class PetWindow : IDisposable
                 if (leftDown)
                 {
                     bool wasDrag = dragging;
+                    if(wasDrag)Br.SetCarried(false);
                     leftDown = dragging = false;
                     Native.ReleaseCapture();
                     if (wasDrag)
                     {
+                        pendingClick=false;Native.KillTimer(Handle,(IntPtr)6);
                         SnapToEdge(); ClampOnScreen(); RenderNow(); EnsureTopMost(true); St.Save();
                     }
                     else
                     {
                         Native.POINT p; Native.GetCursorPos(out p);
                         PointF cp = ScreenToCanvas(p.X, p.Y);
-                        KeyDef key = Br.Desk.Listening ? null : Br.Desk.Hit(cp);
-                        if (key != null) Br.Poke(key);
-                        else Br.Pet(cp.X, cp.Y);
+                        KeyDef key = Br.Stage.Active || Br.Desk.Listening ? null : Br.Desk.Hit(cp);
+                        if (key != null) { pendingClick=false;Native.KillTimer(Handle,(IntPtr)6);Br.Poke(key); }
+                        else if(pendingClick && Math.Abs(cp.X-clickPoint.X)<30 && Math.Abs(cp.Y-clickPoint.Y)<30)RandomCard();
+                        else {
+                            if(pendingClick)SingleClick();
+                            clickPoint=cp;pendingClick=true;
+                            Native.SetTimer(Handle,(IntPtr)6,GetDoubleClickTime(),IntPtr.Zero);
+                        }
                         Wake();
                     }
                 }
@@ -634,6 +654,7 @@ sealed class PetWindow : IDisposable
                 return IntPtr.Zero;
 
             case Native.WM_CAPTURECHANGED:
+                if(dragging)Br.SetCarried(false);
                 FinishRight();
                 leftDown = dragging = false;
                 return IntPtr.Zero;
@@ -703,7 +724,7 @@ sealed class PetWindow : IDisposable
         int hops = 0;
         while (prev != IntPtr.Zero && hops < 16)
         {
-            if (Native.IsWindowVisible(prev))
+            if (prev!=quickWindow && Native.IsWindowVisible(prev))
             {
                 Native.RECT rc;
                 if (Native.GetWindowRect(prev, out rc) && (rc.Right - rc.Left) > 8 && (rc.Bottom - rc.Top) > 8)
@@ -726,6 +747,7 @@ sealed class PetWindow : IDisposable
     public void SetClickThrough(bool on)
     {
         FinishRight();
+        if(on)HideQuick();
         ClickThrough = on; Br.ClickThroughState = on; St.ClickThrough = on; St.Save();
         if (Handle == IntPtr.Zero) return;
         int style = Native.GetWindowLong(Handle, Native.GWL_EXSTYLE);
@@ -914,8 +936,9 @@ sealed class PetWindow : IDisposable
 
     public void HidePet()
     {
+        pendingClick=false;Native.KillTimer(Handle,(IntPtr)6);
         UserHidden = true; Visible = false;
-        Native.ShowWindow(Handle, Native.SW_HIDE);
+        HideQuick();Native.ShowWindow(Handle, Native.SW_HIDE);
         SetFrameInterval(0);
         Br.Pause();
         TrimWorkingSet(false);
@@ -930,7 +953,9 @@ sealed class PetWindow : IDisposable
 
     void OnSlowTick()
     {
+        GifClip.Trim(false);
         bool wantNight = St.NightCompanion || Settings.NightAt(DateTime.Now);
+        if(St.TodayDate!=DateTime.Now.ToString("yyyy-MM-dd"))SyncStatsToSettings();
         if (Br.LateNight != wantNight) { Br.Desk.LateNight = Br.LateNight = wantNight; if (Visible) RenderNow(); }
 
         if (!St.AutoHideFs || UserHidden)
@@ -941,7 +966,7 @@ sealed class PetWindow : IDisposable
             return;
         }
         bool fs = FullscreenDetector.IsFullscreen(Handle);
-        if (fs && Visible) { HiddenByFullscreen = true; Visible = false; Native.ShowWindow(Handle, Native.SW_HIDE); SetFrameInterval(0); Br.Pause(); TrimWorkingSet(false); }
+        if (fs && Visible) { HiddenByFullscreen = true; Visible = false; HideQuick();Native.ShowWindow(Handle, Native.SW_HIDE); SetFrameInterval(0); Br.Pause(); TrimWorkingSet(false); }
         else if (!fs && HiddenByFullscreen) { HiddenByFullscreen = false; Visible = true; Native.ShowWindow(Handle, Native.SW_SHOWNOACTIVATE); ClampOnScreen(); Wake(); RenderNow(); EnsureTopMost(true); }
         else EnsureTopMost(false);
     }
@@ -982,10 +1007,10 @@ sealed class PetWindow : IDisposable
         {
             PointF cp = ScreenToCanvas(p.X, p.Y);
             bool on = cp.X >= 0 && cp.Y >= 0 && cp.X <= Character.W && cp.Y <= Character.H;
-            Br.SetCursor(cp.X, cp.Y, on);
+            Br.SetCursor(cp.X, cp.Y, on && !ClickThrough && !leftDown && !rightHeld && !menuOpen);
             bool moved=pointerMoved || (gotCursor && (lastMouseX != p.X || lastMouseY != p.Y));
             pointerMoved=false;
-            if (moved && !leftDown && !rightHeld)
+            if (moved && !leftDown && !rightHeld && Br.AllowMotion(p.X,p.Y,lastMouseX,lastMouseY,Br.Stage.Active?GetDpiScale():1))
             {
                 Br.Post(new MouseEvt { Msg=0x200, X=p.X, Y=p.Y });
             }
@@ -994,23 +1019,46 @@ sealed class PetWindow : IDisposable
 
         Br.LocalMouseHeld=leftDown || rightHeld;
         Br.Frame(dt);
-        RenderNow();
+        UpdateQuick(lastMouseX,lastMouseY);
+        RenderNow(false);
 
-        int targetMs = (Br.Acting || Br.Typing || Br.Busy || resizing || (intervals!=null && intervals.Count<300)) ? ActiveIntervalMs() : (Br.Desk.S > 0.7 ? 220 : 50);
+        bool interactive = Fading || dragging || Br.Desk.Landing || Br.Acting || Br.Typing || resizing || (intervals!=null && intervals.Count<300);
+        int targetMs = (interactive || Br.Busy) ? ActiveIntervalMs() : (Br.Desk.S > 0.7 ? 220 : 67);
+        // Quiet listening pose only needs 30 FPS; interaction keeps the user's FPS.
+        if(!interactive && Br.MusicPoseOnly)targetMs=Math.Max(targetMs,33);
+        if(Br.Stage.Active && !Br.Stage.Transition && !resizing && !dragging && !Fading)targetMs=Math.Max(targetMs,33);
         SetFrameInterval(targetMs);
     }
 
-    public void RenderNow()
+    string lastGifKey;
+    int lastGifFrame=-1,lastGifX,lastGifY,lastGifW,lastGifH;
+    byte lastGifAlpha;
+    bool lastGifMirror;
+    public void RenderNow(){RenderNow(true);}
+    void RenderNow(bool force)
     {
         Graphics g=surface.Canvas;
         if (g == null || Handle == IntPtr.Zero) return;
+        byte alpha = (byte)Math.Round(Math.Max(0.4, Math.Min(1.0, St.Opacity)) * 255);
+        bool meterOn = quickVisible && St.Quick && Br.RubSeconds > .08;
+        bool steadyGif = !dragging && !resizing && !Fading && Br.Stage.Active && !Br.Stage.Transition
+            && !Br.V.HasBubble && Br.PomoMode == 0 && !meterOn;
+        int gifFrame = steadyGif ? Br.Stage.FrameAt(Br.T) : -1;
+        if (!force && steadyGif && gifFrame >= 0
+            && Br.Stage.Name == lastGifKey && gifFrame == lastGifFrame
+            && winX == lastGifX && winY == lastGifY && winW == lastGifW && winH == lastGifH
+            && alpha == lastGifAlpha && St.Mirror == lastGifMirror)
+            return;
         {
             g.Clear(Color.Transparent);
             float sx = (float)winW / Character.W;
             float sy = (float)winH / Character.H;
             GraphicsState st = g.Save();
             g.ScaleTransform(sx, sy);
-            Br.Desk.Render(g, Br.V, St.Mirror);
+            if(dragging || !Br.Stage.Draw(g,Br.T,St.Mirror))Br.Desk.Render(g, Br.V, St.Mirror);
+            else Br.V.DrawOverlay(g,Br.PomoMode,Br.PomoRemain,Br.PomoTotal);
+            if(!dragging)Br.Stage.Cover(g,Br.T);
+            if(meterOn)QuickBar.Meter(g,Br.RubSeconds,winW,(float)GetDpiScale());
             g.Restore(st);
 
             if (resizing)
@@ -1024,12 +1072,32 @@ sealed class PetWindow : IDisposable
                 }
             }
         }
-        byte alpha = (byte)Math.Round(Math.Max(0.4, Math.Min(1.0, St.Opacity)) * 255);
         g.Flush();
         surface.Present(Handle, winX, winY, alpha);
+        if (steadyGif && gifFrame >= 0) {
+            lastGifKey = Br.Stage.Name; lastGifFrame = gifFrame;
+            lastGifX = winX; lastGifY = winY; lastGifW = winW; lastGifH = winH;
+            lastGifAlpha = alpha; lastGifMirror = St.Mirror;
+        } else {
+            lastGifKey = null; lastGifFrame = -1;
+        }
     }
 
     // ---------------------------------------------------------------- low-level hooks
+    [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint vk);
+    [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
+    [DllImport("user32.dll")] static extern uint GetDoubleClickTime();
+    bool hotkey,pendingClick;
+    PointF clickPoint;
+    void SingleClick(){
+        pendingClick=false;Native.KillTimer(Handle,(IntPtr)6);
+        Br.Pet(clickPoint.X,clickPoint.Y);Wake();
+    }
+    void RandomCard(){
+        pendingClick=false;Native.KillTimer(Handle,(IntPtr)6);
+        if(!Visible)ShowPet();
+        Br.Post(new Action(Br.DrawCard));Wake();
+    }
     void InstallHooks()
     {
         keepK = KeyboardProc; keepM = MouseProc;
@@ -1042,7 +1110,7 @@ sealed class PetWindow : IDisposable
     {
         if (nCode >= 0 && lParam != IntPtr.Zero)
         {
-            int msg = wParam.ToInt32();
+            int msg = unchecked((int)wParam.ToInt64());
             if (msg == 0x100 || msg == 0x104 || msg == 0x101 || msg == 0x105)
             {
                 int vk = Marshal.ReadInt32(lParam, 0), scan = Marshal.ReadInt32(lParam, 4), flags = Marshal.ReadInt32(lParam, 8);
@@ -1065,7 +1133,7 @@ sealed class PetWindow : IDisposable
     {
         if (nCode >= 0 && lParam != IntPtr.Zero && Visible)
         {
-            int msg = wParam.ToInt32();
+            int msg = unchecked((int)wParam.ToInt64());
             if (msg == Native.WM_MOUSEMOVE)
             {
                 // Coalesce motion to one update per frame, including a quick out-and-back.
@@ -1075,7 +1143,8 @@ sealed class PetWindow : IDisposable
             {
                 int x = Marshal.ReadInt32(lParam, 0);
                 int y = Marshal.ReadInt32(lParam, 4);
-                int delta = msg == 0x20a ? (Marshal.ReadInt32(lParam, 8) >> 16) : 0;
+                if(QuickHit(x,y)>=0 && (msg==0x201 || msg==0x204 || msg==0x207))return Native.CallNextHookEx(hookM,nCode,wParam,lParam);
+                    int delta = msg == 0x20a ? (Marshal.ReadInt32(lParam, 8) >> 16) : 0;
                 Br.Post(new MouseEvt { Msg = msg, X = x, Y = y, Delta = delta });
                 Wake();
             }
@@ -1139,7 +1208,7 @@ sealed class PetWindow : IDisposable
             uFlags = Native.NIF_MESSAGE | Native.NIF_ICON | Native.NIF_TIP,
             uCallbackMessage = Native.WM_APP_TRAY,
             hIcon = trayIcon,
-            szTip = "小八桌宠 v1.0.0（长按右键上下拖缩放）"
+            szTip = "小八桌宠 GIF版 v1.0.1（长按右键上下拖缩放）"
         };
         trayAdded = Native.Shell_NotifyIcon(Native.NIM_ADD, ref nid);
     }
@@ -1167,47 +1236,62 @@ sealed class PetWindow : IDisposable
     static void AddItem(IntPtr m, uint id, string text, bool chk, bool disabled)
     {
         uint f = Native.MF_STRING | (chk ? Native.MF_CHECKED : 0) | (disabled ? (Native.MF_GRAYED | Native.MF_DISABLED) : 0);
-        Native.AppendMenu(m, f, (UIntPtr)id, text);
+        if(!Native.AppendMenu(m, f, (UIntPtr)id, text))throw new InvalidOperationException("菜单项创建失败");
     }
-    static void AddSub(IntPtr m, IntPtr sub, string text)
+    readonly HashSet<IntPtr> unattached=new HashSet<IntPtr>();
+    IntPtr NewPopup(){
+        IntPtr h=Native.CreatePopupMenu();
+        if(h==IntPtr.Zero)throw new InvalidOperationException("菜单创建失败");
+        unattached.Add(h);
+        return h;
+    }
+    internal static UIntPtr MenuHandle(IntPtr sub){
+        return IntPtr.Size==4?new UIntPtr(unchecked((uint)sub.ToInt32())):new UIntPtr(unchecked((ulong)sub.ToInt64()));
+    }
+    void AddSub(IntPtr m, IntPtr sub, string text)
     {
-        Native.AppendMenu(m, Native.MF_POPUP, (UIntPtr)(ulong)sub.ToInt64(), text);
+        if(!Native.AppendMenu(m,Native.MF_POPUP,MenuHandle(sub),text))throw new InvalidOperationException("子菜单挂载失败");
+        unattached.Remove(sub);
     }
-    static void AddSep(IntPtr m) { Native.AppendMenu(m, Native.MF_SEPARATOR, UIntPtr.Zero, null); }
+    static void AddSep(IntPtr m) { if(!Native.AppendMenu(m, Native.MF_SEPARATOR, UIntPtr.Zero, null))throw new InvalidOperationException("菜单分隔符创建失败"); }
 
     void ShowContextMenu()
     {
         if (menuOpen) return;
         menuOpen = true;
-        IntPtr root = Native.CreatePopupMenu();
-        IntPtr mFace = Native.CreatePopupMenu();
-        IntPtr mPomo = Native.CreatePopupMenu();
-        IntPtr mLook = Native.CreatePopupMenu();
-        IntPtr mShape = Native.CreatePopupMenu();
-        IntPtr mAngle = Native.CreatePopupMenu();
-        IntPtr mTheme = Native.CreatePopupMenu();
-        IntPtr mAcc = Native.CreatePopupMenu();
-        IntPtr mOp = Native.CreatePopupMenu();
-        IntPtr mComp = Native.CreatePopupMenu();
-        IntPtr mBubble = Native.CreatePopupMenu();
-        IntPtr mFps = Native.CreatePopupMenu();
-        IntPtr mStats = Native.CreatePopupMenu();
-
+        HideQuick();
         try
         {
+            IntPtr root = NewPopup();
+            IntPtr mFace = NewPopup();
+            IntPtr mPomo = NewPopup();
+            IntPtr mLook = NewPopup();
+            IntPtr mShape = NewPopup();
+            IntPtr mAngle = NewPopup();
+            IntPtr mTheme = NewPopup();
+            IntPtr mAcc = NewPopup();
+            IntPtr mOp = NewPopup();
+            IntPtr mComp = NewPopup();
+            IntPtr mBubble = NewPopup();
+            IntPtr mFps = NewPopup();
+            IntPtr mStats = NewPopup();
             AddItem(root, CMD_SHOW, Visible ? "隐藏小八" : "显示小八", false, false);
             AddItem(root, CMD_TOP, "始终保持在最上方 (置顶)", St.TopMost, false);
             AddItem(root, CMD_THROUGH, "鼠标穿透 (Ctrl+Alt+H)", ClickThrough, false);
             AddItem(root, CMD_FS, "全屏游戏/视频自动隐身", St.AutoHideFs, false);
             AddSep(root);
 
-            string[] actLabels = { "摸摸头", "歪头想想", "偷偷吐舌", "开心到跳", "拍张照", "眯眼微笑", "委屈泪眼", "打哈欠", "伸个大懒腰", "端热茶歇会儿", "端碗拉面！" };
+            AddItem(mFace,950,hotkey?"随机逗逗    Ctrl+Alt+P":"随机逗逗    中键（热键占用）",false,false);
+            AddSep(mFace);
+            if(Br.MusicAvailable)AddItem(root,951,"点播一次听歌彩蛋",false,false);
+            string[] actLabels = { "摸摸头", "想想或看书", "偷偷吐舌", "开心打气", "拍张照", "微笑或奔跑", "委屈泪眼", "打哈欠", "伸个大懒腰", "端热茶歇会儿", "干饭时间！" };
             for (int i = 0; i < Brain.Names.Length && i < actLabels.Length; i++)
             {
                 if (Brain.Names[i] == "stretch") AddSep(mFace);
                 AddItem(mFace, CMD_ACT_BASE + (uint)i, actLabels[i], false, false);
             }
             AddSub(root, mFace, "逗逗小八");
+            AddItem(root,952,"悬浮快捷栏与蹭头进度",St.Quick,false);
 
             if (Br.PomoMode != 0)
             {
@@ -1253,7 +1337,7 @@ sealed class PetWindow : IDisposable
             string[] bubbles = { "关闭", "中日混合（推荐）", "纯中文" };
             for (int i = 0; i < bubbles.Length; i++) AddItem(mBubble, CMD_BUBBLE_BASE + (uint)i, bubbles[i], St.BubbleMode == i, false);
             AddItem(mComp,CMD_MOUSE_RETURN,"听歌时移动鼠标也回桌",St.MouseReturns,false);
-            AddItem(mComp,CMD_IDLE_ACTIONS,"闲置 15 秒随机动作",St.IdleActions,false);
+            AddItem(mComp,CMD_IDLE_ACTIONS,"闲置约 1 分钟随机动作",St.IdleActions,false);
             AddSub(mComp, mBubble, "气泡提示");
             for (int i = 0; i < FpsVals.Length; i++) AddItem(mFps, CMD_FPS_BASE + (uint)i, FpsVals[i] + " FPS", St.Fps == FpsVals[i], false);
             AddSub(mComp, mFps, "帧率上限");
@@ -1276,9 +1360,15 @@ sealed class PetWindow : IDisposable
             Native.PostMessage(Handle, Native.WM_NULL, IntPtr.Zero, IntPtr.Zero);
             if (cmd != 0) HandleMenuCmd(cmd);
         }
+        catch(Exception ex){
+            // A failed popup must never unwind through the native WndProc callback.
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(),"xiaoba_menu_error.txt"),ex.ToString()); }
+            catch(Exception) { }
+        }
         finally
         {
-            Native.DestroyMenu(root); // cascades to all attached submenus
+            foreach(var h in unattached)Native.DestroyMenu(h);
+            unattached.Clear();
             menuOpen = false;
             EnsureTopMost(true);
         }
@@ -1286,14 +1376,17 @@ sealed class PetWindow : IDisposable
 
     void HandleMenuCmd(uint cmd)
     {
-        if (cmd == CMD_SHOW) { if (Visible) HidePet(); else ShowPet(); }
+        if(cmd==952){St.Quick=!St.Quick;HideQuick();St.Save();Wake();}
+        else if(cmd==950)RandomCard();
+        else if(cmd==951){Br.Post(new Action(Br.SwitchSong));Wake();}
+        else if (cmd == CMD_SHOW) { if (Visible) HidePet(); else ShowPet(); }
         else if (cmd == CMD_TOP) { SetTopMost(!St.TopMost); St.Save(); }
         else if (cmd == CMD_THROUGH) SetClickThrough(!ClickThrough);
         else if (cmd == CMD_FS) { St.AutoHideFs = !St.AutoHideFs; St.Save(); }
         else if (cmd >= CMD_ACT_BASE && cmd < CMD_ACT_BASE + Brain.Names.Length)
         {
             ShowPet();
-            Br.Trigger(Brain.Names[cmd - CMD_ACT_BASE], true);
+            Br.Tease(Brain.Names[cmd - CMD_ACT_BASE]);
             Wake();
         }
         else if (cmd == CMD_POMO_25) { ShowPet(); St.PomoFocusMin = 25; Br.StartPomodoro(25, 5); St.Save(); Wake(); }
@@ -1310,7 +1403,7 @@ sealed class PetWindow : IDisposable
         else if (cmd >= CMD_OP_BASE && cmd < CMD_OP_BASE + 4) { St.Opacity = OpVals[cmd - CMD_OP_BASE]; St.Save(); RenderNow(); }
         else if (cmd == CMD_MOUSE_RETURN) { Br.MouseReturns=St.MouseReturns=!St.MouseReturns; St.Save(); Wake(); }
         else if (cmd == CMD_IDLE_ACTIONS) { Br.IdleActions=St.IdleActions=!St.IdleActions; St.Save(); Wake(); }
-        else if (cmd == CMD_AUDIO) { St.Audio = Br.AudioEnabled = !St.Audio; ApplySettingsToBrain(); St.Save(); }
+        else if (cmd == CMD_AUDIO) { St.Audio = Br.AudioEnabled = !St.Audio; SyncStatsToSettings(); ApplySettingsToBrain(); St.Save(); }
         else if (cmd >= CMD_BUBBLE_BASE && cmd < CMD_BUBBLE_BASE + 3) { St.BubbleMode = Br.BubbleMode = (int)(cmd - CMD_BUBBLE_BASE); St.Save(); }
         else if (cmd >= CMD_FPS_BASE && cmd < CMD_FPS_BASE + 3) { St.Fps = FpsVals[cmd - CMD_FPS_BASE]; St.Save(); Wake(); }
         else if (cmd == CMD_STAT_RESET) { Br.TodayKeys = 0; Br.TodayClicks = 0; SyncStatsToSettings(); St.Save(); }
@@ -1339,6 +1432,9 @@ sealed class PetWindow : IDisposable
         if (hookK != IntPtr.Zero) { Native.UnhookWindowsHookEx(hookK); hookK = IntPtr.Zero; }
         if (hookM != IntPtr.Zero) { Native.UnhookWindowsHookEx(hookM); hookM = IntPtr.Zero; }
         if (audio != null) { audio.Dispose(); audio = null; }
+        if(hotkey)UnregisterHotKey(Handle,71);
+        quickSurface.Dispose();
+        Br.Stage.Dispose();GifClip.Trim(true);
         Br.Desk.Dispose();
         surface.Dispose();
         SyncStatsToSettings();
@@ -1401,3 +1497,5 @@ static class App
         catch (Exception) { }
     }
 }
+
+

@@ -701,7 +701,7 @@ public sealed partial class DeskScene : IDisposable
         torsoX=home+.89*offset;
         hx=home+offset;
         double rise=(Suited?55:33)*z*Unit;
-        double bob=K*5.52+(1-K)*Math.Sin(Clock*3)*.92+P.BodyY*.5-rise;
+        double bob=K*5.52+(1-K)*Math.Sin(Clock*3)*.92+P.BodyY*.5-rise+Rebound;
         turn=rotation*(1-act)*Math.PI/180 + P.BodyRot*.005 - .11*t - .06*m;
         if(Side)turn-=.095;
         turn+=a=="think"?.17*Pulse(.26,1.68):pet?.08*wave*act:blep?.09*act:smile?.06*wave*act:yawn?.085*P.Yawn:0;
@@ -1029,7 +1029,9 @@ public sealed partial class DeskScene : IDisposable
             g.ScaleTransform(-1f, 1f);
         }
 
-        if(ActionName=="tea" || ActionName=="ramen" || Listening){
+        if(Carried){
+            CarriedPose(g,ch.HasBubble);
+        }else if(ActionName=="tea" || ActionName=="ramen" || Listening){
             Companion08(g,Listening);
         }else if(ActionName=="celebrate" || ActionName=="stretch"){
             FullPose(g,ActionName=="celebrate",ch.HasBubble);

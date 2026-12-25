@@ -274,22 +274,31 @@ static class Tools
         Check(autoMusic.Desk.Listening && !autoMusic.Acting,"music takes priority");
         autoMusic.ForceMusic(0,0);Advance(autoMusic,.5);
         Check(!autoMusic.Desk.Listening && autoMusic.Desk.S<.01 && autoMusic.Desk.B<.01,"awake after music");
-        Advance(autoMusic,15);
-        Check(autoMusic.Acting,"idle timer after music");
+        Advance(autoMusic,49);
+        Check(!autoMusic.Acting,"quiet before 50s after music");
+        double postMusicWait=49;
+        while(!autoMusic.Acting && postMusicWait<72){Advance(autoMusic,.25);postMusicWait+=.25;}
+        Check(autoMusic.Acting && postMusicWait>=50 && postMusicWait<=71.5,"idle timer after music "+postMusicWait);
         autoMusic.Key(71,0,0,true);Advance(autoMusic,.1);
         Check(!autoMusic.Acting && autoMusic.Desk.KeyActive,"key cancels idle pose");
         autoMusic.Desk.Dispose();
         var idle=new Brain();
-        Advance(idle,14.9);Check(!idle.Acting,"before idle timeout");
-        Advance(idle,.25);Check(idle.Acting,"idle 15 seconds");
-        var first=idle.ActName();
-        Advance(idle,15.1);Check(idle.Acting && idle.ActName()!=first,"different second pose");
-        Advance(idle,151);Check(idle.Desk.S>.8,"sleep after idle actions");
-        idle.MouseInput(0x200,.3,.3,0);Advance(idle,15.2);
-        Check(idle.Acting,"wake and idle");
-        idle.MouseInput(0x200,.6,.4,0);Advance(idle,.2);
+        Advance(idle,49.0);Check(!idle.Acting,"before idle timeout");
+        double idleElapsed=49.0;
+        while(!idle.Acting && idleElapsed<72.0){Advance(idle,.25);idleElapsed+=.25;}
+        Check(idle.Acting && idleElapsed>=50.0 && idleElapsed<=71.5,"idle ~1 minute "+idleElapsed);
+        var first=idle.ActName()+idle.Stage.Name;
+        Advance(idle,121.0-idleElapsed);Check(idle.Stage.Name=="long_idle" && idle.ActName()+idle.Stage.Name!=first,"long_idle at 120s");
+        Advance(idle,61.0);Check(idle.Desk.S>.8,"sleep after idle actions");
+        idle.MouseInput(0x200,.3,.3,0);
+        double wakeWait=0;
+        while(!idle.Acting && wakeWait<72.0){Advance(idle,.25);wakeWait+=.25;}
+        Check(idle.Acting && wakeWait>=50.0 && wakeWait<=71.5,"wake and idle "+wakeWait);
+        idle.MouseInput(0x200,.6,.4,0);Advance(idle,.1);
+        Check(!idle.Acting,"mouse cancels random pose immediately");
+        Advance(idle,.45);
         Check(!idle.Acting && idle.Desk.M>.9,"mouse cancels random pose");
-        idle.IdleActions=false;Advance(idle,15.2);
+        idle.IdleActions=false;Advance(idle,72.0);
         Check(!idle.Acting,"idle off");
         idle.Desk.Dispose();
         music.Trigger("tea",true);Advance(music,.4);
@@ -320,10 +329,9 @@ static class Tools
             b.MouseInput(0x201, 0.4, 0.6, 0); Advance(b, 1.1);
             Check(d.M > 0.95 && d.Buttons == 1, "drag"); grab("左键拖动");
             b.MouseInput(0x202, 0.4, 0.5, 0); b.MouseInput(0x208, 0, 0, 0); Advance(b, 1.3);
-            Advance(b,29.0); Check(b.Acting,"idle before chin");
-            Advance(b,5.0); Check(!b.Acting,"idle pose finished");
+            Advance(b,31.0); Check(!b.Acting,"quiet before chin");
             Check(d.B > 0.99 && d.S < 0.01, "chin"); grab("托腮");
-            Advance(b,146.0); Check(d.S > 0.99, "sleep"); grab("小睡(鼻涕泡)");
+            Advance(b,150.0); Check(d.S > 0.99, "sleep"); grab("小睡(鼻涕泡)");
             b.Desk.Dispose();
         }
         Sheet(output, images, labels, 5);
@@ -449,3 +457,4 @@ static class Tools
         return 2;
     }
 }
+

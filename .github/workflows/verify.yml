@@ -21,6 +21,15 @@ jobs:
             throw "XiaoBaPet.exe was not generated"
           }
 
+      - name: Run GIF & regression suite (verify.ps1)
+        shell: pwsh
+        run: |
+          .\verify.ps1
+          if ($LASTEXITCODE -ne 0) {
+            throw "verify.ps1 failed with exit code $LASTEXITCODE"
+          }
+          Remove-Item .\Verify.exe, .\check.png, .\drag.png, .\minimum.png, .\quick.png, .\reference.png -ErrorAction SilentlyContinue
+
       - name: Run offline visual self-tests
         shell: pwsh
         run: |
@@ -58,5 +67,5 @@ jobs:
           $hash = (Get-FileHash .\XiaoBaPet.exe -Algorithm SHA256).Hash
           "### Build Summary" >> $env:GITHUB_STEP_SUMMARY
           "- File: ``XiaoBaPet.exe``" >> $env:GITHUB_STEP_SUMMARY
-          "- Size: **$('{0:N0}' -f $fi.Length)** bytes ($([math]::Round($fi.Length / 1024)) KiB)" >> $env:GITHUB_STEP_SUMMARY
+          "- Size: **$('{0:N0}' -f $fi.Length)** bytes ($([math]::Round($fi.Length / 1MB, 2)) MB)" >> $env:GITHUB_STEP_SUMMARY
           "- SHA-256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY

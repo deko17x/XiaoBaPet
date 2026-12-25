@@ -1,13 +1,38 @@
-Fan-Work & Character Copyright Notice
-=====================================
+Fan-Work & Character Copyright Notice / 同人作品与版权免责声明
+================================================================
 
-Hachiware (ハチワレ / 小八) and the Chiikawa (ちいかわ / 吉伊卡哇) IP,
-character designs, names, and related trademarks belong to Nagano (ナガノ)
-and their respective rights holders.
+1. IP & Asset Ownership / 角色与素材权利归属
+   Hachiware (ハチワレ / 小八), Chiikawa (ちいかわ / 吉伊卡哇), and related
+   character designs, names, trademarks, icons, and the 15 embedded animated
+   GIF assets belong to Nagano (ナガノ) and their respective rights holders.
 
-This repository is an unofficial, free, non-commercial fan project created
-solely for personal desktop companionship and educational purposes.
+   小八（Hachiware / ハチワレ）与吉伊卡哇（Chiikawa / ちいかわ）相关角色形象、
+   名称、商标、图标，以及程序内嵌的 15 张动态表情/动画 GIF 素材，其著作权与相关
+   权利均归原作者 Nagano（ナガノ）及相应权利人所有。
 
-The MIT License in LICENSE applies ONLY to the original source code written
-for this project. It does NOT grant any rights to the Hachiware / Chiikawa
-characters, icons, artwork, or any third-party assets.
+2. Non-Commercial & Anti-Resale / 非盈利与严禁倒卖声明
+   This project is an unofficial, completely free, strictly non-commercial fan
+   project created solely for personal desktop companionship and educational
+   exchange. Any commercial use, paid distribution, bundling for sale, or
+   resale in any form is STRICTLY PROHIBITED.
+
+   本项目为非官方、完全免费、纯非盈利的粉丝二创交流作品，仅限个人桌面陪伴与学习
+   研究使用。严禁任何个人或组织以任何形式进行商用、付费分发、捆绑销售或倒卖牟利。
+   若你在任何平台付费购得本程序，请立即申请退款并举报倒卖者。
+
+3. License Scope / 开源许可适用范围
+   The MIT License in LICENSE applies ONLY to the original source code written
+   for this project. It does NOT grant any license, ownership, or redistribution
+   rights to the Hachiware / Chiikawa characters, artwork, icons, embedded GIF
+   assets, or any other third-party materials.
+
+   LICENSE 中的 MIT 协议仅适用于本项目原创源代码，不授予任何关于小八 / 吉伊卡哇
+   角色形象、美术作品、图标、内嵌 GIF 动图或第三方素材的版权、许可或再分发权利。
+
+4. Takedown Commitment / 侵权联系与下架承诺
+   If any rights holder believes that any embedded asset infringes their rights,
+   please open an issue or contact the repository maintainer. The material will
+   be promptly removed or replaced.
+
+   如相关权利人认为本项目内嵌的任何素材涉及侵权，请通过仓库 Issue 或联系维护者
+   告知，本项目将在收到通知后第一时间予以移除或替换。

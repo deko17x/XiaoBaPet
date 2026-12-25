@@ -7,7 +7,7 @@ using System.Drawing;
 public sealed class KeyEvt { public int Vk, Scan, Flags; public bool Down; }
 public sealed class MouseEvt { public int Msg, X, Y, Delta; }
 
-public sealed class Brain
+public sealed partial class Brain
 {
     public Character V = new Character();
     public Pose P = new Pose();
@@ -19,37 +19,6 @@ public sealed class Brain
     public int BubbleMode = 1;       // 0=off, 1=CN+JP mix, 2=CN only
     public bool AudioEnabled = true;
     public bool MouseReturns=true, IdleActions=true;
-    static readonly string[] IdlePool={"tea","ramen","stretch","smile","think"};
-    const double IdleDelay=15;
-    double nextIdle=IdleDelay;
-    int previousIdle=-1;
-    bool idlePlaying, wasListening;
-
-    void UpdateIdleAction()
-    {
-        double quiet=T-lastInputT;
-        bool music=MusicPlaying || Desk.Accessory==4;
-        if(wasListening && !music){
-            lastInputT=T;
-            quiet=0;
-        }
-        wasListening=music;
-        if(idlePlaying && (quiet<IdleDelay || music || !IdleActions)) CancelActs();
-        if(!IdleActions || music || held.Count!=0 || buttons!=0 || quiet<IdleDelay){
-            nextIdle=quiet<IdleDelay ? lastInputT+IdleDelay : T+IdleDelay;
-            return;
-        }
-        if(T<nextIdle || quiet>=90 || Acting || queuedAct!=null)return;
-        int index=Rnd.Next(IdlePool.Length-(previousIdle<0?0:1));
-        if(previousIdle>=0 && index>=previousIdle)index++;
-        previousIdle=index;
-        // Automatic poses must not reset the sleep timer.
-        double stamp=lastInputT;
-        Trigger(IdlePool[index],false);
-        lastInputT=stamp;
-        idlePlaying=true;
-        nextIdle=T+IdleDelay;
-    }
     public bool BreakRemind = true;
     public bool LateNight = false;
 
@@ -139,6 +108,7 @@ public sealed class Brain
 
     public void MouseInput(int msg, double x, double y, int delta)
     {
+        SongInput();
         lastPointer=T;
         if (msg == 0x202 || msg == 0x205 || msg == 0x208) { int up = 1 << ((msg - 0x201) / 3); if ((buttons & up) == 0) return; }
         if (msg == 0x20a) { scroll = Math.Sign(delta); lastScroll = T; }
@@ -210,7 +180,7 @@ public sealed class Brain
         d.Clock = T; d.P = P; d.Age = T - began; d.ActionName = ActName();
         d.M = Smooth(d.M, moving ? 1 : 0, dt, 0.065);
         d.K = Smooth(d.K, typing ? 1 : 0, dt, 0.048);
-        if (MusicPlaying || d.Accessory==4) idle=0;
+        if (MusicAvailable) idle=0;
         d.B = Smooth(d.B, !idlePlaying && idle >= 30 ? 1 : 0, dt, 0.16);
         d.S = Smooth(d.S, idle >= 180 ? 1 : 0, dt, 0.175);
         d.PomoMode = PomoMode; d.PomoRemain = PomoRemain; d.PomoTotal = PomoTotal;
@@ -220,16 +190,16 @@ public sealed class Brain
             Bubble("Zzz…", "先眯一小会儿…", "すやぁ…", false);
         wasSleeping = sleepingNow;
 
-        double drowsyTarget = (idle >= 90 && idle < 180 && acts.Count == 0) ? Math.Min(1, (idle - 90) / 35.0) : 0;
+        double drowsyTarget = (idle >= 150 && idle < 180 && acts.Count == 0) ? Math.Min(1, (idle - 150) / 25.0) : 0;
         P.Drowsy = Smooth(P.Drowsy, drowsyTarget, dt, 0.25);
-        if (idle >= 95 && idle < 172 && acts.Count == 0 && T > nextDrowsyYawn)
+        if (idle >= 153 && idle < 174 && acts.Count == 0 && T > nextDrowsyYawn)
         {
-            nextDrowsyYawn = T + 28 + Rnd.NextDouble() * 14;
+            nextDrowsyYawn = T + 20 + Rnd.NextDouble() * 10;
             double stamp=lastInputT;
             Trigger("yawn", true);
             lastInputT=stamp;
         }
-        if (idle < 5) nextDrowsyYawn = T + 105;
+        if (idle < 5) nextDrowsyYawn = T + 155;
 
         double sum = d.M + d.K + d.B; if (sum > 1) { d.M /= sum; d.K /= sum; d.B /= sum; }
         d.MousePulse=Math.Max(0, Math.Min(1, (.26-(T-lastMouse))/.18));
@@ -270,7 +240,8 @@ public sealed class Brain
             object e; lock (ql) { if (q.Count == 0) break; e = q.Dequeue(); }
             try
             {
-                if (e is KeyEvt) OnKey((KeyEvt)e);
+                if(e is Action)((Action)e)();
+                else if (e is KeyEvt) OnKey((KeyEvt)e);
                 else if (e is MouseEvt) OnGlobalMouse((MouseEvt)e);
             }
             catch (Exception ex) { if (Log != null) Log("ev err " + ex.Message); }
@@ -279,6 +250,7 @@ public sealed class Brain
 
     void OnKey(KeyEvt e)
     {
+        SongInput();
         lastKeyboard=T;
         bool ext = (e.Flags & 1) != 0;
         if (e.Vk == 0x10 || e.Vk == 0xA0) shiftL = e.Down;
@@ -330,10 +302,15 @@ public sealed class Brain
         if (LateNight && Cool("latenight", 480))
             Bubble("穿好睡衣陪你啦~", "这么晚啦，早点睡哦…", "ねむいけど、がんばろ…", false);
 
-        if (TodayKeys > 0 && TodayKeys % 1000 == 0 && Cool("mile", 60))
+        bool eight=(e.Vk==0x38 && !shiftL && !shiftR) || e.Vk==0x68;
+        eights=eight?(T-lastEight<1.5?eights+1:1):0;
+        lastEight=T;
+        if(eights==3){eights=0;Tease("easter1");return;}
+        if (TodayKeys==100 || TodayKeys==500 || TodayKeys%1000==0)
         {
-            Trigger("celebrate");
+            Tease("easter1");
             Bubble("今天敲满 " + TodayKeys + " 下啦！", "太能干啦！", "やったー！", true);
+            return;
         }
         else if (Cps() > 7.2 && Cool("turbo", 45))
         {
@@ -381,6 +358,14 @@ public sealed class Brain
 
     void OnGlobalMouse(MouseEvt e)
     {
+        bool leaveEgg=e.Msg==0x200 && (Stage.Name=="easter1" || (Stage.Name=="easter2" && !rubDone));
+        if(Stage.Active && (leaveEgg || e.Msg==0x201 || e.Msg==0x204 || e.Msg==0x207 || e.Msg==0x20a))CancelActs();
+        SongInput();
+        if (listening && !ClickThroughState && ScreenToCanvas!=null && IsCanvasHit!=null){
+            var pt=ScreenToCanvas(e.X,e.Y);
+            if(IsCanvasHit(pt.X,pt.Y) && (e.Msg==0x200 || e.Msg==0x201 || e.Msg==0x204 || e.Msg==0x207))return;
+        }
+        if((e.Msg==0x202 || e.Msg==0x205 || e.Msg==0x208) && (buttons & (1<<((e.Msg-0x201)/3)))==0)return;
         lastPointer=T;
         if (e.Msg == 0x200)
         {
@@ -426,16 +411,11 @@ public sealed class Brain
         double dx = x - Character.CX, dy = y - Character.CY;
         bool over = onStage && dx * dx + dy * dy < Character.R * Character.R * 1.25;
         bool overHead = onStage && dx * dx < 95 * 95 && y >= 25 && y <= 145;
+        CheckRub(overHead,moveDist);
         if (overHead && moveDist > 1.2 && moveDist < 48 && acts.Count == 0 && (T - lastKeyT > 0.5))
         {
             rubHeat = Math.Min(1.0, rubHeat + Math.Min(0.14, moveDist * 0.012));
-            lastInputT = T;
-            if (rubHeat > 0.35 && T - lastRubHeartT > 0.48)
-            {
-                lastRubHeartT = T;
-                V.Spawn("♥", Character.Heart, Character.CX + (Rnd.NextDouble() * 90 - 45), 48 + Rnd.NextDouble() * 22, 1.05, 19);
-                earSprL.Impulse(-22); earSprR.Impulse(-22);
-            }
+            if(!Stage.Active)lastInputT=T;
             if (rubHeat > 0.72 && T - lastRubBubbleT > 18)
             {
                 lastRubBubbleT = T;
@@ -449,7 +429,7 @@ public sealed class Brain
     public void Pet(double x, double y)
     {
         lastInputT = T; TodayClicks++;
-        if (Desk.Listening) { V.Spawn("♥", Character.Heart, Character.CX, 48, 1.05, 19); return; }
+        if (MusicAvailable && !Acting) { SwitchSong(); V.Spawn("♥", Character.Heart, Character.CX, 48, 1.05, 19); return; }
         rubHeat = Math.Max(rubHeat, 0.5);
         Trigger("pet");
         if (Rnd.NextDouble() < 0.65) Bubble("嘿嘿好舒服~", "再摸摸~", "えへへ♪");
@@ -542,7 +522,8 @@ public sealed class Brain
 
     public void CancelActs()
     {
-        idlePlaying=false;
+        motionArmed=false;automatic=idlePlaying=listening=false;
+        Stage.Dispose();
         if (acts.Count == 0) return;
         armLX = P.ArmLX; armLY = P.ArmLY; armRX = P.ArmRX; armRY = P.ArmRY;
         BodyY.V = (float)P.BodyY;
@@ -721,7 +702,9 @@ public sealed class Brain
 
     public bool Typing { get { return T - lastKeyT < 0.32 || T - lastMouse < 0.35; } }
     public bool Busy { get { return held.Count>0 || buttons!=0 || T-lastMouse<1.45 || Desk.M>.005 || Desk.K>.005 || (Desk.CameraHold>.001 && Desk.CameraHold<.999) || (Desk.Accessory==4 && Desk.S<.25) || acts.Count > 0 || rubHeat > 0.03 || musicMix > 0.08 || V.HasActiveFx || T - lastKeyT < 0.55 || T - lastInputT < 0.45 || blinking || twL > 0.12 || twR > 0.12 || T - cursorChanged < 0.48 || Math.Abs(squashV) > 0.04 || Math.Abs(earSprL.Vel) > 0.05 || Math.Abs(earSprR.Vel) > 0.05; } }
-    public bool Acting { get { return acts.Count > 0; } }
+    // Listening pose with no input, rubbing or action: safe to render at 30 FPS.
+    public bool MusicPoseOnly { get { return Desk.Listening && !Stage.Active && acts.Count==0 && held.Count==0 && buttons==0 && !LocalMouseHeld && rubHeat<=0.03 && T-lastMouse>=1.45 && T-lastKeyT>=0.55 && T-lastInputT>=0.45 && T-cursorChanged>=0.48; } }
+    public bool Acting { get { return acts.Count > 0 || (Stage.Active && !Stage.Music); } }
 
     public void Pause()
     {
@@ -729,6 +712,7 @@ public sealed class Brain
         buttons = 0; Array.Clear(flashUntil, 0, 3);
         lastInputT = T; lastMouse = -10;
         held.Clear(); heldL.Clear(); heldR.Clear(); poked.Clear(); releaseQueue.Clear();
+        rubStart=-1;rubMove=-1;rubDone=false;quickMusicUntil=0;GifClip.Trim(true);
         rubHeat = 0; musicMix = 0; musicActiveSec = 0; beatEnv = 0; queuedAct = null;
         CancelActs(); V.ClearAll(); hold = 0;
     }
@@ -741,6 +725,7 @@ public sealed class Brain
         for(int i=1;i<count;i++) Step(dt,false);
         Step(dt,true);
         UpdateDesk(Math.Min(dtIn,.05));
+        UpdateSong();
     }
 
     void Step(float dt, bool paint)
@@ -763,7 +748,8 @@ public sealed class Brain
                     PomoMode = 2;
                     PomoTotal = pomoBreakSec;
                     PomoRemain = pomoBreakSec;
-                    TriggerBreakRoutine();
+                    Tease("easter1");
+                    queuedAct="break";queuedAt=T+3.8;
                 }
                 else
                 {
@@ -771,7 +757,7 @@ public sealed class Brain
                     PomoTotal = pomoFocusSec;
                     PomoRemain = pomoFocusSec;
                     queuedAct = null;
-                    Trigger("celebrate");
+                    Tease("celebrate");
                     Bubble("休息好啦，继续加油！", "新一轮开始冲呀！", "がんばろー！", true);
                 }
             }
@@ -786,16 +772,17 @@ public sealed class Brain
             }
         }
 
-        if (queuedAct != null && acts.Count == 0 && T >= queuedAt)
+        if (queuedAct != null && !Acting && T >= queuedAt)
         {
             string qa = queuedAct; queuedAct = null;
-            Trigger(qa, true);
+            if(qa=="break")TriggerBreakRoutine();else Tease(qa);
         }
 
+        Stage.Tick(T);
         UpdateIdleAction();
         for (int i = 0; i < acts.Count; i++) acts[i].Step(dt, Tw);
         acts.RemoveAll(delegate(Coro c) { return c.Dead; });
-        if (acts.Count == 0) { F.On = false; idlePlaying=false; }
+        if (acts.Count == 0) { F.On = false; if(!Stage.Active)automatic=idlePlaying=false; }
 
         BaseTargets();
         StepArms(dt);
@@ -931,7 +918,7 @@ public sealed class Brain
         P.MouthOpen = held.Count > 0 || T - lastKeyT < 0.65 ? 0 : MouthOpen.V; P.MouthWide = MouthWide.V; P.MouthKind = curMouth; P.MouthLine = MouthLine.V;
         P.Blush = Blush.V; P.Blep = Blep.V; P.Sweat = Sweat.V; P.Flash = Flash.V; P.Turbo = Turbo.V;
         P.RubHeat = rubHeat;
-        P.MusicMix = musicMix;
+        P.MusicMix = T<quickMusicUntil?1:musicMix;
         P.Beat = beatEnv;
         double speed = 0.45 + 0.55 * Math.Max(0, TailAmp.V - 1) + musicMix * 0.65;
         tailPhase += dt * 2 * Math.PI * speed;

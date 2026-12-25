@@ -89,23 +89,49 @@ public sealed partial class DeskScene
             .L(878,253).C(787,305,599,267,519,176).C(458,249,284,306,181,253).L(190,205),RefBlue,16);
         ReferenceArms(g,false,open);RefFace(g,false);
     }
-    static void Airborne(Graphics g,double open,double lift)
+    static void Airborne(Graphics g,double open,double lift,double kick=0)
     {
         var tail=g.Save();g.TranslateTransform(467,988);g.RotateTransform((float)((1-lift)*22));g.TranslateTransform(-467,-988);
         Outline(g,new Geo.PB().M(430,988).C(435,1057,352,1108,430,1141).C(488,1176,527,1082,504,989).Close(),RefBlue,24);
         g.Restore(tail);
         var body=new Geo.PB().M(166,246).C(28,342,44,562,132,640).L(190,738).Q(178,818,197,889)
-            .C(91,919,131,991,221,938).C(329,1023,583,1029,687,938)
-            .C(778,994,821,907,719,889).Q(734,810,718,738).L(775,640)
+            .C(88+6*kick,914+48*kick,132+35*kick,1007+57*kick,221,938).C(329,1023,583,1029,687,938)
+            .C(776+35*kick,1007-57*kick,820+6*kick,914-48*kick,719,889).Q(734,810,718,738).L(775,640)
             .C(865,552,880,343,734,240).Q(450,152,166,246).Close();
         using(var shape=body.Done())g.FillPath(Br(RefWhite),shape);
         Stroke(g,new Geo.PB().M(166,246).C(28,342,44,562,132,640).M(775,640).C(865,552,880,343,734,240),25);
-        Stroke(g,new Geo.PB().M(190,738).Q(178,818,197,889).C(91,919,131,991,221,938)
-            .C(329,1023,583,1029,687,938).C(778,994,821,907,719,889).Q(734,810,718,738),25);
+        Stroke(g,new Geo.PB().M(190,738).Q(178,818,197,889).C(88+6*kick,914+48*kick,132+35*kick,1007+57*kick,221,938)
+            .C(329,1023,583,1029,687,938).C(776+35*kick,1007-57*kick,820+6*kick,914-48*kick,719,889).Q(734,810,718,738),25);
         Outline(g,new Geo.PB().M(187,224).Q(204,144,252,91).Q(294,111,351,179)
             .Q(449,154,553,180).Q(596,118,655,91).Q(688,138,710,213)
             .L(734,282).C(647,337,531,319,450,238).C(392,309,279,328,166,282).L(187,224),RefBlue,22);
         ReferenceArms(g,true,open);RefFace(g,true);
+    }
+    internal bool Carried;
+    double pickedAt,landedAt=-10;
+    internal void Carry(bool pick){
+        if(pick==Carried)return;
+        Carried=pick;
+        if(pick)pickedAt=Clock;else landedAt=Clock;
+    }
+    internal bool Landing {get{return !Carried && Clock-landedAt<.46;}}
+    internal double Rebound {
+        get{
+            if(!Landing)return 0;
+            double t=Clock-landedAt;
+            return 17*Math.Exp(-7.5*t)*Math.Sin(24*t);
+        }
+    }
+    void CarriedPose(Graphics g,bool bubble){
+        double t=Clock-pickedAt;
+        double kick=Math.Sin(11*t), swing=5*Math.Sin(5*t)*Math.Exp(-.65*t)+1.6*Math.Sin(4*t);
+        var st=g.Save();
+        g.TranslateTransform(220,(float)((bubble?48:20)+3*Math.Sin(7*t)));
+        g.RotateTransform((float)swing);
+        float k=bubble?.275f:.296f;
+        g.ScaleTransform(k,k);g.TranslateTransform(-452,0);
+        Airborne(g,.78+.19*Math.Sin(6*t),.48+.46*Math.Sin(6.5*t),kick);
+        g.Restore(st);
     }
     void FullPose(Graphics g,bool air,bool bubble)
     {
