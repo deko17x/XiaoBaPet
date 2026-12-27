@@ -128,7 +128,7 @@ static class App
             if(!test)return;
         }
         Native.Init(test);
-        var st=test?new Settings{Audio=false}:Settings.Load();
+        var st=test?new Settings{Audio=false, TestOnly=true}:Settings.Load();
         st.AutoStart=Native.Login(-1);
         using var win=new PetWindow(new Brain(),st);
         Native.Run(test);

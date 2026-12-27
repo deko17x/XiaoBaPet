@@ -274,7 +274,12 @@ sealed class Settings
     public string TodayDate = "";
 
     readonly Dictionary<string, string> extra = new Dictionary<string, string>();
+#if MACOS
+    public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "XiaoBaPet"); } }
+    public bool TestOnly;
+#else
     public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XiaoBaPet"); } }
+#endif
     public static string FilePath { get { return Path.Combine(Dir, "settings.ini"); } }
 
     public static Settings Load()
@@ -339,6 +344,9 @@ sealed class Settings
 
     public void Save()
     {
+#if MACOS
+        if (TestOnly) return;
+#endif
         try
         {
             Directory.CreateDirectory(Dir);

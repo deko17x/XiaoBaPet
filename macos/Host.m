@@ -11,6 +11,8 @@ static NSTimer *timers[7];
 static BOOL testing, through, quitting;
 static unsigned selection;
 static NSInteger frames;
+static int testX,testY;
+static BOOL testedMenu;
 static CGFloat originY(void) { return NSMaxY(NSScreen.screens.firstObject.frame); }
 
 int Screen(int i,int work,int *r) {
@@ -22,6 +24,7 @@ int Screen(int i,int work,int *r) {
     return 1;
 }
 int GetCursorPos(int *p) {
+    if(testing){p[0]=testX;p[1]=testY;return 1;}
     NSPoint pos=NSEvent.mouseLocation;
     p[0]=floor(pos.x); p[1]=floor(originY()-pos.y);
     return 1;
@@ -142,6 +145,11 @@ int AppendMenu(void *ptr,unsigned flags,uintptr_t value,const char *text){
     return 1;
 }
 unsigned TrackPopupMenuEx(void *ptr,unsigned flags,int x,int y,intptr_t i,void *unused){
+    if(testing){
+        NSMenu *menu=(__bridge NSMenu*)ptr;
+        testedMenu=[menu itemWithTag:703]!=nil && menu.numberOfItems>5;
+        return 0;
+    }
     selection=0;
     [(__bridge NSMenu*)ptr popUpMenuPositioningItem:nil atLocation:NSEvent.mouseLocation inView:nil];
     return selection;
@@ -274,6 +282,17 @@ void Run(int test){
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC),dispatch_get_main_queue(),^{
             PetPanel *p=(PetPanel*)panels[1];
             if(!p.visible||frames<2||!p.pixels.length||!tray.button||p.opaque)abort();
+            NSRect original=p.frame;
+            testX=NSMidX(original);testY=originY()-NSMidY(original);
+            notifyPet(1,0x201,0,0);
+            testX+=24;testY+=12;
+            notifyPet(1,0x200,1,0);
+            if(NSMinX(p.frame)!=NSMinX(original)+24||NSMinY(p.frame)!=NSMinY(original)-12)abort();
+            notifyPet(1,0x202,0,0);
+            notifyPet(1,0x20a,120*65536,0);
+            if(NSWidth(p.frame)<=NSWidth(original))abort();
+            notifyPet(1,0x8001,0,0x205);
+            if(!testedMenu)abort();
             notifyPet(1,0x8002,0,0);
             if(!p.ignoresMouseEvents)abort();
             notifyPet(1,0x8002,0,0);
