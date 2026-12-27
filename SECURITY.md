@@ -6,16 +6,19 @@
 
 | 版本 | 是否支持安全修复 |
 | --- | :---: |
-| `v1.0.0` | ✅ 支持 |
+| Windows `v1.0.1`、macOS `mac-v1.0.1` | ✅ 支持 |
+| Windows `v1.0.0` | ✅ 支持 |
 
 ## 架构与隐私承诺
 
 本项目为面向个人桌面的轻量开源工具，安全与隐私边界如下：
 
 - **100% 离线运行**：源码中不包含任何 HTTP/Socket/遥测请求，不上传任何数据。
-- **不记录输入正文**：系统级键鼠钩子仅在内存中用于驱动爪子动作与键帽高亮；本地 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存外观偏好、日期以及敲击/点击总次数。
-- **可复现与可验证构建**：所有发行包均可对照 Release 附件 `SHA256SUMS.txt` 校验，源码公开且每次提交均由 GitHub Actions（`Build & Verify`）在干净的 `windows-latest` 环境中自动编译并运行离线视觉自检。
-- **关于 SmartScreen / 杀软误报**：因个人开源项目未购买付费代码签名证书，且包含全局键鼠钩子，首次运行可能触发启发式提醒。请务必确认文件来自本仓库官方 Releases 且 SHA-256 一致。
+- **键鼠联动**仅在内存中处理按键和鼠标事件。Windows 使用系统钩子，Mac 通过输入监控接收事件。程序不记录打字正文。共享屏幕或输入密码前建议退出小八，避免键帽高亮泄露输入。
+- **听歌联动**使用播放音量峰值。Mac 需系统音频录制权限，音频在本机计算，不保存或上传。
+- **本地设置**包含偏好、日期及累计次数。Windows 存于 `%LOCALAPPDATA%\XiaoBaPet\settings.ini`，Mac 存于 `~/Library/Application Support/XiaoBaPet/settings.ini`。
+- **下载校验**请在 [Releases](https://github.com/deko17x/XiaoBaPet/releases) 选择对应平台。Windows EXE 对照 `SHA256SUMS.txt`，Mac ZIP 对照 `SHA256SUMS-mac.txt`。两种系统由 GitHub Actions 分别构建和测试。
+- **首次启动**时 Windows 可能显示 SmartScreen 提示。Mac 应用为本地临时签名，未经 Apple 公证。请先确认下载来源和校验值，若系统报告恶意软件或损坏，请停止使用。
 
 ## 报告安全问题
 

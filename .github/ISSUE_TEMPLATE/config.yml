@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📥 下载最新版 XiaoBaPet.exe
+  - name: 📥 Windows 下载 · XiaoBaPet.exe
     url: https://github.com/deko17x/XiaoBaPet/releases/latest
     about: 前往 Releases 页面展开 Assets 下载并查看 SHA-256 校验值
+  - name: 🍎 Mac 下载 · Apple 芯片与 Intel
+    url: https://github.com/deko17x/XiaoBaPet/releases/tag/mac-v1.0.1
+    about: 适用于 macOS 14.2 及以上，含首次打开和权限说明
   - name: 📖 常见问题与使用说明（SmartScreen / 听歌 / 隐私）
     url: https://github.com/deko17x/XiaoBaPet#readme
     about: 查看快速上手、安全提示、隐私承诺与排查方法

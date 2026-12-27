@@ -1,24 +1,22 @@
 <div align="center">
-  <img src="images/icon.png" width="96" alt="XiaoBaPet" />
+  <img src="images/icon.png" width="90" alt="XiaoBaPet" />
   <h1>XiaoBaPet · 小八桌宠</h1>
-  <p>A Windows and macOS desktop pet featuring Hachiware — typing, music listening, 15 built-in GIF mini-scenes, Pomodoro &amp; night lamp mode.</p>
-
-  <p><a href="README.md">简体中文</a> | English</p>
-
+  <p>Hachiware types along with you, puts on headphones for music, and switches to pajamas and a night light at 10 PM.</p>
+  <p><a href='README.md'>简体中文</a> · English</p>
   <p>
-    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6?style=flat-square" />
-    <img alt="Size" src="https://img.shields.io/badge/Windows-~4.5%20MB%20Portable-2EA44F?style=flat-square" />
-    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
-    <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
-    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/deko17x/XiaoBaPet/verify.yml?branch=main&style=flat-square&label=CI" /></a>
-    <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/deko17x/XiaoBaPet?style=flat-square" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="Windows CI" src="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/macos.yml"><img alt="macOS CI" src="https://github.com/deko17x/XiaoBaPet/actions/workflows/macos.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?label=Downloads" /></a>
+    <a href="LICENSE"><img alt="Code license MIT" src="https://img.shields.io/badge/Code-MIT-337a65" /></a>
   </p>
-
+  <p><b>Free download · v1.0.1</b></p>
   <p>
-    <a href="#macos">Download for Mac</a> · ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">Download latest XiaoBaPet.exe</a></b> ·
-    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest">Releases &amp; SHA-256</a> ·
-    <a href="#faq">SmartScreen &amp; FAQ</a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe"><img alt="Windows 10 / 11 · EXE" src="https://img.shields.io/badge/Windows%2010%20%2F%2011-EXE-1467bd?style=for-the-badge" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-arm64.zip"><img alt="Mac · Apple silicon · ZIP" src="https://img.shields.io/badge/Mac-Apple%20Silicon-146f69?style=for-the-badge" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-x64.zip"><img alt="Mac · Intel · ZIP" src="https://img.shields.io/badge/Mac-Intel-495579?style=for-the-badge" /></a>
   </p>
+  <p>Mac requires macOS 14.2 or later. Open the Apple menu → About This Mac. Choose Apple silicon for an M-series chip or Intel for an Intel processor.</p>
+  <p><a href="#windows-quick-start">Windows setup</a> · <a href="#macos">Mac setup &amp; permissions</a> · <a href="https://github.com/deko17x/XiaoBaPet/releases">Releases &amp; checksums</a> · <a href="https://github.com/deko17x/XiaoBaPet/issues/new?template=01-bug-report.yml">Report a bug</a></p>
 </div>
 
 <p align="center">
@@ -29,7 +27,7 @@
 
 ## Highlights
 
-- **Windows ~4.5 MB Single Portable Executable**: Bundles 15 pre-resized `300×300` original animated GIFs (all 384 frames preserved). No installer, no Java runtime required — runs directly on Windows 10/11 with built-in `.NET Framework 4.x`.
+- **Windows and macOS** share 15 animated GIFs with 384 frames. Run the portable Windows EXE or drag the unzipped Mac app into Applications. Neither requires Java.
 - **100% Offline & Privacy-First**: Never records typed text, makes zero network requests, and uploads no data. Source code is completely open and verified by GitHub Actions.
 - **Frameless Soft-Edge Mini-Scenes**: Plays GIFs through a tight squircle Gaussian feather mask with **5 causal transition curtains** (`steam`, `notes`, `page`, `dim`, `glow`) and pre-decoded peak switching so only one Hachiware appears at a time.
 - **Live Keyboard & Mouse Sync + Airborne Drag**: Dual paws tap in sync with glowing keycaps; dragging switches to a dangling-feet airborne pose with a landing bounce.
@@ -60,7 +58,9 @@ To build on the target Mac, install the .NET 10 SDK and Xcode Command Line Tools
 3. **Controls**: Left-drag to move (airborne dangling pose), scroll wheel or hold right-drag up/down to resize, hover near Hachiware for the quick bar, rub the head for 2.5s for hearts & hug egg, double-click/middle-click/`Ctrl + Alt + P` for random actions, and press `Ctrl + Alt + H` to toggle click-through.
 4. **Recording reminder**: Keycaps highlight as you type — exit from the tray icon before screen-sharing or entering sensitive information.
 
-### Quick Controls
+## Quick Controls
+
+On Mac, use `Control + Option` in place of `Ctrl + Alt`. Enable Input Monitoring and restart XiaoBaPet to use global shortcuts.
 
 | Input | Action |
 | --- | --- |
@@ -73,20 +73,26 @@ To build on the target Mac, install the .NET 10 SDK and Xcode Command Line Tools
 | Type `888` | Trigger thank-you bow easter egg |
 | Right-click pet | Menu (actions, themes, Pomodoro, quick bar toggle, settings) |
 | `Ctrl + Alt + H` | Toggle click-through |
-| Left / right-click tray icon | Show or hide / auto-hide, startup, exit |
+| Click / right-click the Windows tray or Mac menu bar icon | Show or hide / auto-hide, launch at login, exit |
 
 ## Privacy
 
 **Zero keylogging, zero network access, zero telemetry.**
 
-Global keyboard/mouse hooks are used solely in-memory to animate paws and highlight keycaps (the `888` easter egg keeps only a counter and timestamp in memory); Windows audio detection reads only the local playback device's peak meter. `%LOCALAPPDATA%\XiaoBaPet\settings.ini` stores only UI preferences, date, and aggregate key/click counts. See [SECURITY.md](SECURITY.md) for the security policy.
+Keyboard and mouse events drive animation and aggregate counters in memory. Music mode uses playback peaks and saves no audio. Exit before screen sharing or entering passwords to avoid displaying highlighted keys. Preferences and totals are stored in `%LOCALAPPDATA%\XiaoBaPet\settings.ini` on Windows and `~/Library/Application Support/XiaoBaPet/settings.ini` on Mac. See [SECURITY.md](SECURITY.md).
 
 ## FAQ
 
 <details>
+<summary><b>Typing or music reactions missing on Mac?</b></summary>
+
+Check Input Monitoring and system audio recording permissions in System Settings → Privacy &amp; Security. Quit from the menu bar and reopen the app. If it persists, include your macOS version, chip and reproduction steps in a bug report.
+</details>
+
+<details>
 <summary><b>How is this different from Shimeji desktop pets?</b></summary>
 <br />
-Traditional Shimeji packs usually require extracting large folders and installing a Java runtime. XiaoBaPet is a <b>~4.5 MB single portable executable</b> (no Java needed) focused on desk companionship — live typing/mouse sync, 15 frameless soft-edge GIF mini-scenes, headphones for music, night lamp pajamas, floating quick bar, and Pomodoro/break reminders — with 100% open, offline code.
+XiaoBaPet ships as a portable EXE on Windows and a self-contained app on Mac. Both support typing, music, Pomodoro timers and 15 GIF mini-scenes without installing Java.
 </details>
 
 <details>
@@ -104,19 +110,19 @@ Make sure music detection is enabled in the right-click menu, audible sound is p
 <details>
 <summary><b>Can't click or find the pet?</b></summary>
 <br />
-Press <code>Ctrl + Alt + H</code> to disable click-through, or use the tray icon (left-click to show/hide, right-click for settings and exit).
+Toggle click-through with <code>Ctrl + Alt + H</code> on Windows or <code>Control + Option + H</code> on Mac. You can also right-click the tray or menu bar icon to disable click-through. Click the icon to restore the window.
 </details>
 
 <details>
 <summary><b>Crash or right-click menu error?</b></summary>
 <br />
-<code>v1.0.1</code> fixes the x86 high-bit <code>HMENU</code> crash in <code>AddSub</code>. For any unexpected error, check <code>%TEMP%\xiaoba_fatal.txt</code> and <code>%TEMP%\xiaoba_menu_error.txt</code> and attach their content (after masking personal paths) when opening an Issue.
+<a href="https://github.com/deko17x/XiaoBaPet/issues/new?template=01-bug-report.yml">Report the issue</a> with the OS and app versions and steps to reproduce. On Mac, include the chip type and relevant permissions. On Windows, check <code>%TEMP%\xiaoba_fatal.txt</code> or <code>%TEMP%\xiaoba_menu_error.txt</code>. Redact personal information.
 </details>
 
 <details>
 <summary><b>How to uninstall?</b></summary>
 <br />
-Disable auto-start, exit from the tray icon, and delete <code>XiaoBaPet.exe</code> (plus <code>%LOCALAPPDATA%\XiaoBaPet</code> if you want to remove saved preferences).
+Disable launch at login and quit. Delete <code>XiaoBaPet.exe</code> on Windows or move <code>XiaoBaPet.app</code> to the Trash on Mac. See Privacy above for the settings paths.
 </details>
 
 <details>
@@ -126,6 +132,8 @@ Windows 10/11 and macOS 14.2 or later are supported. Linux and mobile are unavai
 </details>
 
 ## Build from Source
+
+For Mac, see [macOS](#macos) and the [contributing guide](CONTRIBUTING.md).
 
 In Windows PowerShell at the repository root:
 

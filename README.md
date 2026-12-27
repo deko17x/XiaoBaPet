@@ -1,24 +1,22 @@
 <div align="center">
-  <img src="images/icon.png" width="96" alt="XiaoBaPet" />
+  <img src="images/icon.png" width="90" alt="XiaoBaPet" />
   <h1>小八桌宠 · XiaoBaPet</h1>
-  <p>小八陪你敲键盘、听歌、吃面、开番茄钟 · Windows 和 macOS 桌宠（内置 15 张原版 GIF 瞬间小剧场）</p>
-
-  <p>简体中文 | <a href="README.en.md">English</a></p>
-
+  <p>你打字，小八跟着敲键盘。你放歌，它戴上耳机。晚上十点，它换上睡衣，点亮小台灯。</p>
+  <p>简体中文 · <a href='README.en.md'>English</a></p>
   <p>
-    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6?style=flat-square" />
-    <img alt="Size" src="https://img.shields.io/badge/Windows-~4.5%20MB%20%E5%8D%95%E6%96%87%E4%BB%B6-2EA44F?style=flat-square" />
-    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
-    <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
-    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/deko17x/XiaoBaPet/verify.yml?branch=main&style=flat-square&label=CI" /></a>
-    <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/deko17x/XiaoBaPet?style=flat-square" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="Windows CI" src="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/macos.yml"><img alt="macOS CI" src="https://github.com/deko17x/XiaoBaPet/actions/workflows/macos.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?label=Downloads" /></a>
+    <a href="LICENSE"><img alt="Code license MIT" src="https://img.shields.io/badge/Code-MIT-337a65" /></a>
   </p>
-
+  <p><b>免费下载 · v1.0.1</b></p>
   <p>
-    <a href="#macos">下载 Mac 版</a> · ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">直接下载最新版 XiaoBaPet.exe</a></b> ·
-    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest">查看 Releases 与 SHA-256 校验</a> ·
-    <a href="#常见问题-faq">安全提示与 FAQ</a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe"><img alt="Windows 10 / 11 · EXE" src="https://img.shields.io/badge/Windows%2010%20%2F%2011-EXE-1467bd?style=for-the-badge" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-arm64.zip"><img alt="Mac · Apple silicon · ZIP" src="https://img.shields.io/badge/Mac-Apple%20Silicon-146f69?style=for-the-badge" /></a>
+    <a href="https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-x64.zip"><img alt="Mac · Intel · ZIP" src="https://img.shields.io/badge/Mac-Intel-495579?style=for-the-badge" /></a>
   </p>
+  <p>Mac 需要 macOS 14.2 或更高版本。打开苹果菜单 →「关于本机」。看到 Apple M 系列选 Apple 芯片，看到 Intel 选 Intel。</p>
+  <p><a href="#windows-快速上手">Windows 安装</a> · <a href="#macos">Mac 安装与权限</a> · <a href="https://github.com/deko17x/XiaoBaPet/releases">全部版本与校验文件</a> · <a href="https://github.com/deko17x/XiaoBaPet/issues/new?template=01-bug-report.yml">反馈问题</a></p>
 </div>
 
 <p align="center">
@@ -29,7 +27,7 @@
 
 ## 核心亮点
 
-- **Windows 版约 4.5 MB 单文件免安装**：内置 15 张预优化 `300×300` 原版动态 GIF（完整保留 384 帧），无需解压网盘大包、无需安装 Java 或额外运行库，依赖 Windows 自带 `.NET Framework 4.x`，双击即用。
+- **两种系统，同一只小八**。Windows 双击约 4.5 MB 的 EXE 即可运行。Mac 解压后拖入「应用程序」。两版均内置 15 张 GIF，共 384 帧，无需安装 Java。
 - **纯离线、不联网**：不记录输入正文、不上传任何数据，源码全部公开并由 GitHub Actions 自动构建验证。
 - **无框柔边「瞬间小剧场」**：触发动图时采用紧致圆角矩形（Squircle）微羽化遮罩与 **5 种因果短遮挡转场**（蒸汽 / 音符 / 翻页 / 暗灯 / 柔光），预解码切换零分身、不生硬。
 - **键鼠实时联动 & 拖动悬空**：敲键盘双爪同步并高亮键帽；拖动超过阈值时切换全身悬空双脚摆动造型，松手回桌轻弹。
@@ -63,7 +61,9 @@
 
 > **录屏前请留意**　因为画面上的键帽会随按键高亮，共享屏幕、录屏或输入敏感信息前，建议右键托盘图标退出（隐藏后程序仍在运行）。
 
-### 操作速查
+## 两个平台的操作速查
+
+Mac 上用 `Control + Option` 代替表中的 `Ctrl + Alt`，并在「系统设置 → 隐私与安全性」允许输入监控后重启小八。
 
 | 操作 | 效果 |
 | --- | --- |
@@ -76,7 +76,7 @@
 | 隐藏口令连按 `888` | 触发鞠躬致谢彩蛋（同 100 / 500 / 1000 击与番茄钟结束） |
 | 右键小八 | 打开菜单（动作、外观配饰、番茄钟、悬浮栏开关、性能） |
 | `Ctrl + Alt + H` | 切换鼠标穿透 |
-| 左键 / 右键托盘小八 | 隐藏或显示 / 全屏自动隐身、自启、退出 |
+| 单击 / 右键小八图标（Windows 托盘或 Mac 菜单栏） | 隐藏或显示 / 全屏自动隐身、自启、退出 |
 
 ## 番茄钟与久坐提醒
 
@@ -103,14 +103,25 @@
 
 **不记录输入内容、不联网、不上传任何数据。**
 
-程序使用系统级键鼠钩子，仅用于在后台响应其他窗口的打字和鼠标移动，驱动小八爪子动作与键帽高亮；口令 `888` 仅在内存中保留计数与相邻时刻。Windows 版听歌检测仅读取默认播放设备的本地音量峰值。Windows 本地配置文件 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存你的外观偏好、日期，以及敲击和点击的总次数。全部源码在本仓库公开，欢迎随时审阅或自行编译。安全说明与漏洞报告方式见 [SECURITY.md](SECURITY.md)。
+键鼠事件只在内存中用于动作和统计。听歌联动只需播放音量峰值，Mac 在本机计算，不保存音频。共享屏幕、录屏或输入密码前建议退出小八，避免键帽高亮泄露输入。
+
+本地偏好、日期和累计次数保存在以下位置。详见 [安全与隐私说明](SECURITY.md)。
+
+- Windows　`%LOCALAPPDATA%\XiaoBaPet\settings.ini`
+- Mac　`~/Library/Application Support/XiaoBaPet/settings.ini`
 
 ## 常见问题 (FAQ)
 
 <details>
+<summary><b>Mac 上小八不跟着打字，或听歌时没反应？</b></summary>
+
+在「系统设置 → 隐私与安全性」检查输入监控和系统音频录制权限。修改权限后，从菜单栏退出小八再打开。仍有问题时，请在反馈中注明 macOS 版本、芯片和复现步骤。
+</details>
+
+<details>
 <summary><b>和常见的 Shimeji 桌宠有什么区别？</b></summary>
 <br />
-常见的小八 Shimeji 网盘整合包通常需要解压多文件目录并安装 Java 运行库；XiaoBaPet 是 <b>约 4.5 MB 单文件免安装</b>（无需 Java），定位为「桌面陪伴搭子」——聚焦打字/挪鼠标同步、内置 15 张无框柔边 GIF 瞬间小剧场、听歌戴耳机、晚十点睡衣台灯、番茄钟与悬浮快捷栏，且源码 100% 公开、纯离线运行。
+小八无需安装 Java。Windows 版是单个 EXE，Mac 版是自带运行时的应用。两版都支持键鼠联动、听歌、番茄钟和 GIF 小剧场。
 </details>
 
 <details>
@@ -128,19 +139,19 @@
 <details>
 <summary><b>点不到小八 / 窗口不见了怎么办？</b></summary>
 <br />
-点不到时轻按一次 <code>Ctrl + Alt + H</code> 关闭鼠标穿透，或右键托盘小八取消穿透。看不到窗口时，先检查任务栏托盘折叠区里的小八图标（点击显示/隐藏）；全屏应用下请检查「全屏自动隐身」设置；若启动过旧版，请先退出旧版。
+Windows 按 <code>Ctrl + Alt + H</code>，Mac 按 <code>Control + Option + H</code> 切换穿透。也可以右键单击 Windows 托盘或 Mac 菜单栏的小八图标取消穿透。单击图标可恢复显示，全屏时请检查自动隐身设置。
 </details>
 
 <details>
 <summary><b>闪退或右键菜单报错怎么办？</b></summary>
 <br />
-<code>v1.0.1</code> 已修复 x86 高位菜单句柄导致的右键闪退问题。异常退出时程序会自动写入 <code>%TEMP%\xiaoba_fatal.txt</code>，菜单创建失败会写入 <code>%TEMP%\xiaoba_menu_error.txt</code>。提 Issue 时可粘贴其中报错信息（请先遮挡个人信息与用户名路径），并附上 Windows 版本、显示缩放比例和复现步骤。
+请<a href="https://github.com/deko17x/XiaoBaPet/issues/new?template=01-bug-report.yml">提交问题反馈</a>，写明系统版本、小八版本和复现步骤。Mac 用户请注明 Apple 芯片或 Intel，以及相关权限是否已开启。Windows 用户可附上 <code>%TEMP%\xiaoba_fatal.txt</code> 或 <code>%TEMP%\xiaoba_menu_error.txt</code> 的报错片段。请先遮挡个人路径和敏感信息。
 </details>
 
 <details>
 <summary><b>如何更新、备份设置或彻底卸载？</b></summary>
 <br />
-更新前请先取消旧版开机自启并从托盘退出；需要保留设置时备份 <code>%LOCALAPPDATA%\XiaoBaPet\settings.ini</code>。彻底卸载只需取消自启、从托盘退出，然后直接删除 <code>XiaoBaPet.exe</code>（若无需保留设置可一并删除上述配置目录）。
+先关闭开机自启并退出小八。如需保留设置，请备份上方「输入与隐私」中的配置文件。更新时替换 Windows 的 <code>XiaoBaPet.exe</code> 或 Mac 的 <code>XiaoBaPet.app</code>。卸载时删除对应程序即可。
 </details>
 
 <details>
@@ -150,6 +161,8 @@
 </details>
 
 ## 自行编译与验证
+
+Mac 请参阅 [macOS 构建说明](#macos) 和 [贡献指南](CONTRIBUTING.md)。
 
 在 Windows PowerShell 的源码根目录执行：
 

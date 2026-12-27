@@ -2,6 +2,14 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本号规范。
 
+## [mac-v1.0.1](https://github.com/deko17x/XiaoBaPet/releases/tag/mac-v1.0.1) - 2026-12-27
+
+首次发布 macOS 版，支持 macOS 14.2 及以上。Apple 芯片下载 [arm64](https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-arm64.zip)，Intel 下载 [x64](https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-x64.zip)。两个 ZIP 均含运行时。
+
+- 沿用 Windows 版的角色绘制、15 张 GIF、快捷栏、番茄钟及互动逻辑。
+- 适配菜单栏、穿透、登录启动、输入监控与系统音频。详见 [Mac 安装说明](README.md#macos)。
+- [反馈问题](https://github.com/deko17x/XiaoBaPet/issues/new?template=01-bug-report.yml)时请注明系统版本、芯片类型和复现步骤。
+
 ## [v1.0.1] - 2026-12-25
 
 GIF 瞬间小剧场版本：内置 15 张原版动态表情/动画 GIF（无框柔边遮罩＋五种因果转场）、悬浮快捷栏、拖动悬空动作、右键闪退修复与全面性能优化。

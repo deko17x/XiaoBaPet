@@ -1,5 +1,5 @@
 name: 🐛 问题反馈 / Bug Report
-description: 报告启动、显示、键鼠联动或听歌异常
+description: 反馈 Windows 或 Mac 上的安装、启动、显示、键鼠或听歌问题
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -11,26 +11,35 @@ body:
     id: version
     attributes:
       label: 小八版本
-      description: 托盘右键或 Release 页面可查看版本号
-      placeholder: v1.0.0
-      value: v1.0.0
+      description: 请填写发布页上的版本号或下载的文件名
+      placeholder: v1.0.1 或 mac-v1.0.1
     validations:
       required: true
   - type: dropdown
-    id: windows
+    id: platform
     attributes:
-      label: Windows 版本
+      label: 系统与芯片
       options:
         - Windows 11
         - Windows 10
+        - macOS（Apple 芯片 / arm64）
+        - macOS（Intel / x64）
+        - macOS（不确定芯片）
         - 其他
     validations:
       required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: 系统版本号
+      description: Mac 可在苹果菜单的「关于本机」中查看。无需上传截图或序列号。
+      placeholder: 例如 macOS 15.5 或 Windows 11 24H2
   - type: dropdown
     id: dpi
     attributes:
       label: 显示缩放比例
       options:
+        - 系统默认 / 不确定
         - 100%
         - 125%
         - 150%
@@ -38,7 +47,7 @@ body:
         - 200%
         - 多屏不同缩放
     validations:
-      required: true
+      required: false
   - type: checkboxes
     id: scene
     attributes:
@@ -48,12 +57,14 @@ body:
         - label: 全屏应用 / 游戏
         - label: 开启了鼠标穿透（Ctrl + Alt + H）
         - label: 开启了开机自启
+        - label: Mac 已允许输入监控
+        - label: Mac 已允许系统音频录制
   - type: textarea
     id: steps
     attributes:
       label: 复现步骤
       placeholder: |
-        1. 打开 XiaoBaPet.exe
+        1. 在 Windows 打开 XiaoBaPet.exe，或在 Mac 启动 XiaoBaPet.app
         2. ...
     validations:
       required: true
@@ -67,8 +78,8 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: 崩溃日志 %TEMP%\xiaoba_fatal.txt（如启动失败或闪退）
-      description: 如附日志或截图，请先遮挡个人信息、用户名路径、键帽高亮和敏感窗口。无需提供输入内容或完整配置文件。
+      label: 报错信息或日志片段（选填）
+      description: Windows 可查看 %TEMP%\xiaoba_fatal.txt。Mac 可填写系统提示原文。如附日志或截图，请先遮挡个人信息、用户名路径、键帽高亮和敏感窗口。无需提供输入内容或完整配置文件。
       render: text
     validations:
       required: false
