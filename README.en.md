@@ -1,13 +1,13 @@
 <div align="center">
   <img src="images/icon.png" width="96" alt="XiaoBaPet" />
   <h1>XiaoBaPet · 小八桌宠</h1>
-  <p>A ~4.5 MB single-file Windows desktop pet featuring Hachiware — typing, music listening, 15 built-in GIF mini-scenes, Pomodoro &amp; night lamp mode.</p>
+  <p>A Windows and macOS desktop pet featuring Hachiware — typing, music listening, 15 built-in GIF mini-scenes, Pomodoro &amp; night lamp mode.</p>
 
   <p><a href="README.md">简体中文</a> | English</p>
 
   <p>
-    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square" />
-    <img alt="Size" src="https://img.shields.io/badge/Size-~4.5%20MB%20Portable-2EA44F?style=flat-square" />
+    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6?style=flat-square" />
+    <img alt="Size" src="https://img.shields.io/badge/Windows-~4.5%20MB%20Portable-2EA44F?style=flat-square" />
     <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
     <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
     <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/deko17x/XiaoBaPet/verify.yml?branch=main&style=flat-square&label=CI" /></a>
@@ -15,7 +15,7 @@
   </p>
 
   <p>
-    ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">Download latest XiaoBaPet.exe</a></b> ·
+    <a href="#macos">Download for Mac</a> · ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">Download latest XiaoBaPet.exe</a></b> ·
     <a href="https://github.com/deko17x/XiaoBaPet/releases/latest">Releases &amp; SHA-256</a> ·
     <a href="#faq">SmartScreen &amp; FAQ</a>
   </p>
@@ -29,11 +29,11 @@
 
 ## Highlights
 
-- **~4.5 MB Single Portable Executable**: Bundles 15 pre-resized `300×300` original animated GIFs (all 384 frames preserved). No installer, no Java runtime required — runs directly on Windows 10/11 with built-in `.NET Framework 4.x`.
+- **Windows ~4.5 MB Single Portable Executable**: Bundles 15 pre-resized `300×300` original animated GIFs (all 384 frames preserved). No installer, no Java runtime required — runs directly on Windows 10/11 with built-in `.NET Framework 4.x`.
 - **100% Offline & Privacy-First**: Never records typed text, makes zero network requests, and uploads no data. Source code is completely open and verified by GitHub Actions.
 - **Frameless Soft-Edge Mini-Scenes**: Plays GIFs through a tight squircle Gaussian feather mask with **5 causal transition curtains** (`steam`, `notes`, `page`, `dim`, `glow`) and pre-decoded peak switching so only one Hachiware appears at a time.
 - **Live Keyboard & Mouse Sync + Airborne Drag**: Dual paws tap in sync with glowing keycaps; dragging switches to a dangling-feet airborne pose with a landing bounce.
-- **Auto Headphones & Music Surprises**: Monitors local WASAPI output peak; after ~3.5s idle with audio playing, Hachiware holds a phone wearing headphones. After **50–70s** quiet while listening, it plays a random sway / sing / guitar surprise (or click the pet to trigger one manually).
+- **Auto Headphones & Music Surprises**: Monitors local playback peaks; after ~3.5s idle with audio playing, Hachiware holds a phone wearing headphones. After **50–70s** quiet while listening, it plays a random sway / sing / guitar surprise (or click the pet to trigger one manually).
 - **Floating Quick Bar & Instant Triggers**: Hover near Hachiware for a smooth fading capsule (`Tease`, `Meal`, `Music`, `Pomodoro`); double-click, middle-click, or press `Ctrl + Alt + P` for random actions anytime.
 - **Mealtime Weights & Night Lamp Mode**: 2× eating weight during `07:00–09:00`, `11:00–12:50`, `17:30–19:00`, and `21:00–23:00`; switches to pajamas and a warm lamp from `22:00` to `05:30` local time (unlocking the night-only spook GIF).
 - **Easter Eggs & Calm Cadence**: ~1 min (`50–70s`) random idle actions, anti-back-to-back guard before `120s` `long_idle`, `150s` drowsy, `180s` sleep; rub head for **2.5s** for the Chiikawa hug egg, or hit `100 / 500 / 1000` keys, finish a Pomodoro, or type `888` for a thank-you bow.
@@ -43,7 +43,17 @@
 | :---: | :---: | :---: |
 | ![Typing](images/typing.png) | ![Music](images/music.png) | ![Night](images/night.png) |
 
-## Quick Start
+## macOS
+
+Requires macOS 14.2 or later. Check **About This Mac** and download [Apple silicon](https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-arm64.zip) or [Intel](https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-x64.zip). Both ZIPs include .NET. Verify the checksum against [SHA256SUMS-mac.txt](https://github.com/deko17x/XiaoBaPet/releases/tag/mac-v1.0.1), unzip, and drag XiaoBaPet.app into Applications.
+
+The app is ad hoc signed without a Developer ID or Apple notarization. If Gatekeeper cannot verify the developer, first try opening the app. Only if you trust the download, go to **System Settings → Privacy & Security → Open Anyway** and confirm. Stop if macOS reports malware or damage. [Apple instructions](https://support.apple.com/guide/mac-help/mh40616/mac)
+
+Allow Input Monitoring and restart for global typing, mouse reactions and hotkeys. Use Option for Alt. Music reactions need system audio recording permission. The app computes peak levels in memory and never saves or uploads audio. Click the menu bar icon to hide or show the pet. Right-click to disable click-through, change login settings or quit. Settings live in `~/Library/Application Support/XiaoBaPet/settings.ini`.
+
+To build on the target Mac, install the .NET 10 SDK and Xcode Command Line Tools, then run `bash macos/build.sh` at the repository root. The tested ZIP goes into `macos/bin/`.
+
+## Windows Quick Start
 
 1. Download `XiaoBaPet.exe` from **[Releases](https://github.com/deko17x/XiaoBaPet/releases/latest)** (Assets). Optionally verify its checksum against `SHA256SUMS.txt`.
 2. Put it in a permanent folder and double-click to run.
@@ -69,7 +79,7 @@
 
 **Zero keylogging, zero network access, zero telemetry.**
 
-Global keyboard/mouse hooks are used solely in-memory to animate paws and highlight keycaps (the `888` easter egg keeps only a counter and timestamp in memory); audio detection reads only the local playback device's peak meter. `%LOCALAPPDATA%\XiaoBaPet\settings.ini` stores only UI preferences, date, and aggregate key/click counts. See [SECURITY.md](SECURITY.md) for the security policy.
+Global keyboard/mouse hooks are used solely in-memory to animate paws and highlight keycaps (the `888` easter egg keeps only a counter and timestamp in memory); Windows audio detection reads only the local playback device's peak meter. `%LOCALAPPDATA%\XiaoBaPet\settings.ini` stores only UI preferences, date, and aggregate key/click counts. See [SECURITY.md](SECURITY.md) for the security policy.
 
 ## FAQ
 
@@ -112,7 +122,7 @@ Disable auto-start, exit from the tray icon, and delete <code>XiaoBaPet.exe</cod
 <details>
 <summary><b>macOS / Linux / mobile support?</b></summary>
 <br />
-Windows 10/11 only at the moment (relies on <code>.NET Framework 4.x</code> and Win32 APIs).
+Windows 10/11 and macOS 14.2 or later are supported. Linux and mobile are unavailable.
 </details>
 
 ## Build from Source

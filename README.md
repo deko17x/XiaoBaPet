@@ -1,13 +1,13 @@
 <div align="center">
   <img src="images/icon.png" width="96" alt="XiaoBaPet" />
   <h1>小八桌宠 · XiaoBaPet</h1>
-  <p>小八陪你敲键盘、听歌、吃面、开番茄钟 · 约 4.5 MB 单文件免安装 Windows 桌宠（内置 15 张原版 GIF 瞬间小剧场）</p>
+  <p>小八陪你敲键盘、听歌、吃面、开番茄钟 · Windows 和 macOS 桌宠（内置 15 张原版 GIF 瞬间小剧场）</p>
 
   <p>简体中文 | <a href="README.en.md">English</a></p>
 
   <p>
-    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square" />
-    <img alt="Size" src="https://img.shields.io/badge/Size-~4.5%20MB%20%E5%8D%95%E6%96%87%E4%BB%B6-2EA44F?style=flat-square" />
+    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6?style=flat-square" />
+    <img alt="Size" src="https://img.shields.io/badge/Windows-~4.5%20MB%20%E5%8D%95%E6%96%87%E4%BB%B6-2EA44F?style=flat-square" />
     <a href="https://github.com/deko17x/XiaoBaPet/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/deko17x/XiaoBaPet?style=flat-square&label=Release" /></a>
     <a href="https://github.com/deko17x/XiaoBaPet/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/deko17x/XiaoBaPet/total?style=flat-square&label=Downloads" /></a>
     <a href="https://github.com/deko17x/XiaoBaPet/actions/workflows/verify.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/deko17x/XiaoBaPet/verify.yml?branch=main&style=flat-square&label=CI" /></a>
@@ -15,7 +15,7 @@
   </p>
 
   <p>
-    ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">直接下载最新版 XiaoBaPet.exe</a></b> ·
+    <a href="#macos">下载 Mac 版</a> · ⬇️ <b><a href="https://github.com/deko17x/XiaoBaPet/releases/latest/download/XiaoBaPet.exe">直接下载最新版 XiaoBaPet.exe</a></b> ·
     <a href="https://github.com/deko17x/XiaoBaPet/releases/latest">查看 Releases 与 SHA-256 校验</a> ·
     <a href="#常见问题-faq">安全提示与 FAQ</a>
   </p>
@@ -29,7 +29,7 @@
 
 ## 核心亮点
 
-- **约 4.5 MB 单文件免安装**：内置 15 张预优化 `300×300` 原版动态 GIF（完整保留 384 帧），无需解压网盘大包、无需安装 Java 或额外运行库，依赖 Windows 自带 `.NET Framework 4.x`，双击即用。
+- **Windows 版约 4.5 MB 单文件免安装**：内置 15 张预优化 `300×300` 原版动态 GIF（完整保留 384 帧），无需解压网盘大包、无需安装 Java 或额外运行库，依赖 Windows 自带 `.NET Framework 4.x`，双击即用。
 - **纯离线、不联网**：不记录输入正文、不上传任何数据，源码全部公开并由 GitHub Actions 自动构建验证。
 - **无框柔边「瞬间小剧场」**：触发动图时采用紧致圆角矩形（Squircle）微羽化遮罩与 **5 种因果短遮挡转场**（蒸汽 / 音符 / 翻页 / 暗灯 / 柔光），预解码切换零分身、不生硬。
 - **键鼠实时联动 & 拖动悬空**：敲键盘双爪同步并高亮键帽；拖动超过阈值时切换全身悬空双脚摆动造型，松手回桌轻弹。
@@ -43,7 +43,18 @@
 | :---: | :---: | :---: |
 | ![小八双爪敲键盘](images/typing.png) | ![戴耳机抱着手机的小八](images/music.png) | ![穿睡衣的小八和小台灯](images/night.png) |
 
-## 快速上手
+## macOS
+
+适用于 macOS 14.2 及以上。请在苹果菜单的「关于本机」中查看芯片类型。两个 ZIP 都内含 .NET 运行时，无需另装依赖。
+
+1. 从 [Mac 发布页](https://github.com/deko17x/XiaoBaPet/releases/tag/mac-v1.0.1) 下载。Apple 芯片（M 系列）选 [arm64](https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-arm64.zip)，Intel 处理器选 [x64](https://github.com/deko17x/XiaoBaPet/releases/download/mac-v1.0.1/XiaoBaPet-osx-x64.zip)。可用 `shasum -a 256 文件名.zip` 与同页的 `SHA256SUMS-mac.txt` 核对。
+2. 解压，将 `XiaoBaPet.app` 拖入「应用程序」后双击。应用使用本地临时签名，没有 Developer ID 签名或 Apple 公证。若 Gatekeeper 提示无法验证开发者，确认文件可信后，到「系统设置 → 隐私与安全性」找到该应用，点「仍要打开」并确认。若系统报告恶意软件或文件损坏，请停止使用。[Apple 首次打开说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
+3. 允许「输入监控」后退出并重开，才能在其他应用中联动键鼠及快捷键。Alt 对应 Option。听歌联动需允许系统音频录制，程序只在内存中计算播放音量峰值，不保存或上传音频。拒绝相应权限会影响该项联动。
+4. 单击菜单栏小八图标可隐藏或显示。右击可取消穿透、管理登录启动或退出。若登录项待批准，请在系统设置中确认。配置保存在 `~/Library/Application Support/XiaoBaPet/settings.ini`。卸载前请关闭开机自启并退出，再将应用移至废纸篓。
+
+从源码构建需在目标架构的 Mac 上安装 .NET 10 SDK 和 Xcode 命令行工具，在仓库根目录执行 `bash macos/build.sh`。测试通过后，ZIP 位于 `macos/bin/`。发布维护者推送 `mac-v*` 标签时，GitHub Actions 分别构建两种架构，全部通过后发布独立 Mac Release，保留 Windows 最新版下载入口。
+
+## Windows 快速上手
 
 1. **下载与启动**：从 [Releases](https://github.com/deko17x/XiaoBaPet/releases/latest) 的 **Assets** 下载 `XiaoBaPet.exe`（可同时对照 `SHA256SUMS.txt` 校验），放到固定文件夹双击运行。`Source code` 压缩包供自行编译。
 2. **摆好小桌子**：左键拖动位置（拖动时会悬空蹬脚），滚轮或「长按右键上下拖」连续缩放。打开记事本打几个字、动动鼠标，看看小八的爪子。
@@ -92,7 +103,7 @@
 
 **不记录输入内容、不联网、不上传任何数据。**
 
-程序使用系统级键鼠钩子，仅用于在后台响应其他窗口的打字和鼠标移动，驱动小八爪子动作与键帽高亮；口令 `888` 仅在内存中保留计数与相邻时刻。听歌检测仅读取默认播放设备的本地音量峰值。本地配置文件 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存你的外观偏好、日期，以及敲击和点击的总次数。全部源码在本仓库公开，欢迎随时审阅或自行编译。安全说明与漏洞报告方式见 [SECURITY.md](SECURITY.md)。
+程序使用系统级键鼠钩子，仅用于在后台响应其他窗口的打字和鼠标移动，驱动小八爪子动作与键帽高亮；口令 `888` 仅在内存中保留计数与相邻时刻。Windows 版听歌检测仅读取默认播放设备的本地音量峰值。Windows 本地配置文件 `%LOCALAPPDATA%\XiaoBaPet\settings.ini` 只保存你的外观偏好、日期，以及敲击和点击的总次数。全部源码在本仓库公开，欢迎随时审阅或自行编译。安全说明与漏洞报告方式见 [SECURITY.md](SECURITY.md)。
 
 ## 常见问题 (FAQ)
 
@@ -135,7 +146,7 @@
 <details>
 <summary><b>是否支持 macOS / Linux / 手机？</b></summary>
 <br />
-目前仅支持 Windows 10 / 11（依赖 <code>.NET Framework 4.x</code> 与 Win32 接口），暂未适配 macOS、Linux 或移动端。
+支持 Windows 10 / 11 和 macOS 14.2 及以上，暂未适配 Linux 或移动端。
 </details>
 
 ## 自行编译与验证

@@ -14,7 +14,7 @@ res="$app/Contents/Resources"
 mkdir -p "$exe" "$res" "$out/pet.iconset" macos/bin
 dotnet build macos/XiaoBaPet.csproj -c Release -p:StartupObject=Verify -o "$out/check"
 (cd "$out/check" && dotnet XiaoBaPet.dll)
-dotnet publish macos/XiaoBaPet.csproj -c Release -r "$rid" --self-contained true -o "$exe" -p:DebugType=None
+dotnet publish macos/XiaoBaPet.csproj -c Release -r "$rid" --self-contained true -o "$exe" -p:DebugType=None -p:PublishSingleFile=true
 clang -fobjc-arc -fblocks -O2 -dynamiclib macos/Host.m macos/Audio.m \
   -framework Cocoa -framework CoreAudio -framework ServiceManagement -framework QuartzCore \
   -o "$exe/libXiaoBaHost.dylib"
@@ -28,7 +28,15 @@ cp macos/Info.plist "$app/Contents/"
 plutil -lint "$app/Contents/Info.plist"
 test -s "$exe/libSkiaSharp.dylib"
 test -x "$exe/XiaoBaPet"
-for f in "$exe"/*.dylib "$exe/XiaoBaPet"; do
+# Managed assemblies are bundled in the apphost. MacOS must contain only Mach-O code.
+for f in "$exe"/*; do
+  case "$f" in
+    *.dylib|*/XiaoBaPet) ;;
+    *) mv "$f" "$res/" ;;
+  esac
+done
+lipo "$exe/XiaoBaPet" -verify_arch "$(uname -m)"
+for f in "$exe"/*.dylib; do
   lipo "$f" -verify_arch "$(uname -m)"
   # Keep valid runtime signatures. Only sign unsigned or modified binaries.
   if ! codesign --verify --strict "$f" 2>/dev/null; then
