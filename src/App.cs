@@ -396,6 +396,12 @@ sealed partial class PetWindow : IDisposable
     readonly Native.MonitorEnumProc keepMonEnum;
     readonly StringBuilder clsBuf = new StringBuilder(128);
 #endif
+#if MACOS
+    IntPtr curArrow = IntPtr.Zero, curSizeNS;
+    bool menuOpen;
+    volatile int frameIntervalMs;
+    double lastFrameSec, lastAudioSec;
+#else
     readonly uint taskbarCreatedMsg;
 
     IntPtr curArrow, curSizeNS, trayIcon;
@@ -403,6 +409,7 @@ sealed partial class PetWindow : IDisposable
     volatile int frameIntervalMs;
     double lastFrameSec, lastAudioSec, lastTrimSec = -999;
     bool hiResTimerOn;
+#endif
 
     AudioMeter audio;
 #if !MACOS
@@ -1463,7 +1470,11 @@ sealed partial class PetWindow : IDisposable
         else if (cmd >= CMD_BUBBLE_BASE && cmd < CMD_BUBBLE_BASE + 3) { St.BubbleMode = Br.BubbleMode = (int)(cmd - CMD_BUBBLE_BASE); St.Save(); }
         else if (cmd >= CMD_FPS_BASE && cmd < CMD_FPS_BASE + 3) { St.Fps = FpsVals[cmd - CMD_FPS_BASE]; St.Save(); Wake(); }
         else if (cmd == CMD_STAT_RESET) { Br.TodayKeys = 0; Br.TodayClicks = 0; SyncStatsToSettings(); St.Save(); }
+#if MACOS
+        else if (cmd == CMD_AUTO) { St.AutoStart = Native.Login(St.AutoStart ? 0 : 1); St.Save(); }
+#else
         else if (cmd == CMD_AUTO) { St.AutoStart = !St.AutoStart; App.SetAutoStart(St.AutoStart); St.Save(); }
+#endif
 #if MACOS
         else if (cmd == CMD_ADMIN) Native.Permissions();
 #else

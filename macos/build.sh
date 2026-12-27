@@ -30,9 +30,12 @@ test -s "$exe/libSkiaSharp.dylib"
 test -x "$exe/XiaoBaPet"
 for f in "$exe"/*.dylib "$exe/XiaoBaPet"; do
   lipo "$f" -verify_arch "$(uname -m)"
-  codesign -f -s - "$f"
+  # Keep valid runtime signatures. Only sign unsigned or modified binaries.
+  if ! codesign --verify --strict "$f" 2>/dev/null; then
+    codesign -f --timestamp=none -s - "$f"
+  fi
 done
-codesign -f -s - "$app"
+codesign -f --timestamp=none -s - "$app"
 zip="$PWD/macos/bin/XiaoBaPet-$rid.zip"
 ditto -c -k --keepParent "$app" "$zip"
 ditto -x -k "$zip" "$out/unpacked"

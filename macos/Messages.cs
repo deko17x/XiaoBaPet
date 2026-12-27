@@ -135,5 +135,4 @@ static class App
         win.SyncStatsToSettings();
         if(!test)st.Save();
     }
-    public static void SetAutoStart(bool on)=>Native.Login(on?1:0);
 }
