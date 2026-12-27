@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <CoreAudio/CoreAudio.h>
 #import <CoreAudio/CATapDescription.h>
+#import <CoreAudio/AudioHardwareTapping.h>
 #import <stdatomic.h>
 
 // Keep only the largest amplitude since the last Brain sample.

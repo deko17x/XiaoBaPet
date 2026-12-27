@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <Compile Include="../Verify.cs" Condition="'$(StartupObject)' == 'Verify'" />
     <Compile Include="../src/*.cs" Exclude="../src/SystemSense.cs" />
     <EmbeddedResource Include="../gifs/加油的小八.gif" LogicalName="cheer.gif" />
     <EmbeddedResource Include="../gifs/吃米饭小八.gif" LogicalName="eat_rice.gif" />

@@ -38,7 +38,9 @@ class Verify {
     }
     pet.Desk.Dispose();
  }
+#if !MACOS
  PetWindow.CheckQuickWindow();
+#endif
  var qb=new Brain();
  int[] centers={45,120,200,285};
  for(int j=0;j<4;j++)Check(QuickBar.Hit(centers[j],24)==j,"button "+j);
@@ -216,7 +218,9 @@ class Verify {
  b.MouseInput(0x200,.2,.3,0);Advance(b,.1);Check(!b.Acting,"mouse long idle");
  b.Desk.Dispose();b.Stage.Dispose();
  Console.WriteLine("meal boundaries/night guard/hotkey queue/500/1000/idle interrupt passed");
+#if !MACOS
  Check(PetWindow.MenuHandle(new IntPtr(unchecked((int)0xf1234567))).ToUInt64()==0xf1234567,"overflow");
+#endif
  GifClip.Trim(true);
  var clock=Stopwatch.StartNew();
  int cold=GifClip.Decodes;
@@ -256,6 +260,7 @@ class Verify {
   Check(total>50 && pct>=60.0,"dedup skip "+pct);
   Console.WriteLine("steady-GIF duplicate-frame skip: {0}/{1} ({2:F1}%)",skipped,total,pct);
  }
+#if !MACOS
  var p=Process.GetCurrentProcess();int before=GetGuiResources(p.Handle,1);
  for(int i=0;i<1000;i++){
  var root=Native.CreatePopupMenu();
@@ -268,11 +273,13 @@ class Verify {
  int after=GetGuiResources(p.Handle,1);
  Console.WriteLine("1000 menu trees, USER delta "+(after-before));
  Check(after==before,"leak");
+#endif
  return 0;
  }catch(Exception e){Console.WriteLine(e);return 1;}
  }
 }
 
+#if !MACOS
 sealed partial class PetWindow
 {
     // Test only: no system hooks, tray icon, settings writes or background thread.
@@ -329,3 +336,4 @@ sealed partial class PetWindow
 
 
 
+#endif

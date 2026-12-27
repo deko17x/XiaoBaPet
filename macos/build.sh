@@ -12,6 +12,8 @@ app="$out/XiaoBaPet.app"
 exe="$app/Contents/MacOS"
 res="$app/Contents/Resources"
 mkdir -p "$exe" "$res" "$out/pet.iconset" macos/bin
+dotnet build macos/XiaoBaPet.csproj -c Release -p:StartupObject=Verify -o "$out/check"
+(cd "$out/check" && dotnet XiaoBaPet.dll)
 dotnet publish macos/XiaoBaPet.csproj -c Release -r "$rid" --self-contained true -o "$exe" -p:DebugType=None
 clang -fobjc-arc -fblocks -O2 -dynamiclib macos/Host.m macos/Audio.m \
   -framework Cocoa -framework CoreAudio -framework ServiceManagement -framework QuartzCore \
