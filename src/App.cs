@@ -12,8 +12,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-static class Native
+static partial class Native
 {
+    public delegate IntPtr WndProcDelegate(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
     public const int WS_POPUP = unchecked((int)0x80000000);
     public const int WS_EX_TOPMOST = 0x00000008;
     public const int WS_EX_TRANSPARENT = 0x00000020;
@@ -69,7 +70,7 @@ static class Native
     public const uint TPM_RIGHTBUTTON = 0x0002;
     public const uint TPM_NONOTIFY = 0x0080;
     public const uint TPM_RETURNCMD = 0x0100;
-
+#if !MACOS
     public const uint NIF_MESSAGE = 0x00000001;
     public const uint NIF_ICON = 0x00000002;
     public const uint NIF_TIP = 0x00000004;
@@ -77,7 +78,7 @@ static class Native
     public const uint NIM_DELETE = 0x00000002;
     public const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
 
-    public delegate IntPtr WndProcDelegate(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+
     public delegate IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam);
     public delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData);
 
@@ -189,7 +190,9 @@ static class Native
         public Guid guidItem;
         public IntPtr hBalloonIcon;
     }
+#endif
 }
+#if !MACOS
 
 // Leak-free reusable top-down DIB section surface for UpdateLayeredWindow.
 sealed class LayeredSurface : IDisposable
@@ -251,6 +254,7 @@ sealed class LayeredSurface : IDisposable
     public void Dispose() { Release(); }
 }
 
+#endif
 sealed class Settings
 {
     public int SettingsVer = 8;
@@ -388,8 +392,10 @@ sealed partial class PetWindow : IDisposable
     readonly LayeredSurface surface = new LayeredSurface();
     readonly Stopwatch sw = new Stopwatch();
     readonly Native.WndProcDelegate keepWndProc;
+#if !MACOS
     readonly Native.MonitorEnumProc keepMonEnum;
     readonly StringBuilder clsBuf = new StringBuilder(128);
+#endif
     readonly uint taskbarCreatedMsg;
 
     IntPtr curArrow, curSizeNS, trayIcon;
@@ -399,8 +405,10 @@ sealed partial class PetWindow : IDisposable
     bool hiResTimerOn;
 
     AudioMeter audio;
+#if !MACOS
     IntPtr hookK, hookM;
     Native.HookProc keepK, keepM;
+#endif
     const uint FrameMessage=Native.WM_APP+3;
     readonly AutoResetEvent pacingChanged=new AutoResetEvent(false);
     Thread pacer;
@@ -444,11 +452,19 @@ sealed partial class PetWindow : IDisposable
         Br = br; St = st;
         scale = Bound(st.Scale);
         ClickThrough = st.ClickThrough;
+#if MACOS
+        keepWndProc = Dispatch;
+#else
         keepWndProc = WndProc;
+#endif
+#if MACOS
+        curSizeNS = (IntPtr)1;
+#else
         keepMonEnum = EnumMonCb;
         taskbarCreatedMsg = Native.RegisterWindowMessage("TaskbarCreated");
         curArrow = Native.LoadCursor(IntPtr.Zero, (IntPtr)Native.IDC_ARROW);
         curSizeNS = Native.LoadCursor(IntPtr.Zero, (IntPtr)Native.IDC_SIZENS);
+#endif
 
         ApplySettingsToBrain();
         RefreshScreens();
@@ -458,6 +474,9 @@ sealed partial class PetWindow : IDisposable
         Br.IsCanvasHit = IsCanvasHit;
         Br.ClickThroughState = ClickThrough;
 
+#if MACOS
+        Handle = Native.CreatePanel(keepWndProc, ClickThrough);
+#else
         IntPtr hInst = Native.GetModuleHandle(null);
         trayIcon = LoadTrayIcon();
         var wc = new Native.WNDCLASSEX
@@ -477,6 +496,7 @@ sealed partial class PetWindow : IDisposable
 
         Handle = Native.CreateWindowEx(exStyle, ClassName, "XiaoBaPet", Native.WS_POPUP, 0, 0, 100, 100, IntPtr.Zero, IntPtr.Zero, hInst, IntPtr.Zero);
         if (Handle == IntPtr.Zero) throw new InvalidOperationException("CreateWindowEx failed");
+#endif
 
         double dpi = GetDpiScale();
         winX = (int)Math.Round(st.X * dpi);
@@ -484,10 +504,14 @@ sealed partial class PetWindow : IDisposable
         UpdatePixelSize(scale, true);
         ClampOnScreen();
 
+#if MACOS
+        SetTopMost(St.TopMost); hotkey = Native.Install();
+#else
         AddTrayIcon();
         SetTopMost(St.TopMost);
         InstallHooks();
         hotkey=RegisterHotKey(Handle,71,0x4003,0x50);
+#endif
 
         sw.Start();
         pacer=new Thread(PaceFrames){IsBackground=true,Name="Frame pacing"};
@@ -505,6 +529,7 @@ sealed partial class PetWindow : IDisposable
 
     static double Bound(double v) { return Math.Max(MinScale, Math.Min(MaxScale, v)); }
 
+#if !MACOS
     double GetDpiScale()
     {
         try
@@ -540,15 +565,18 @@ sealed partial class PetWindow : IDisposable
         }
     }
 
+#endif
     IntPtr WndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
         if (hwnd!=Handle && Handle!=IntPtr.Zero)return QuickProc(hwnd,msg,wParam,lParam);
+#if !MACOS
         if (taskbarCreatedMsg != 0 && msg == taskbarCreatedMsg)
         {
             trayAdded = false;
             AddTrayIcon();
             return IntPtr.Zero;
         }
+#endif
         switch (msg)
         {
             case FrameMessage:
@@ -708,9 +736,14 @@ sealed partial class PetWindow : IDisposable
     {
         St.TopMost = on;
         if (Handle == IntPtr.Zero) return;
+#if MACOS
+        Native.Top(on);
+#else
         Native.SetWindowPos(Handle, on ? Native.HWND_TOPMOST : Native.HWND_NOTOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+#endif
     }
 
+#if !MACOS
     // Re-asserts TOPMOST Z-order only when a real visible window actually climbed above us (no flicker, no focus steal).
     void EnsureTopMost(bool force)
     {
@@ -744,15 +777,20 @@ sealed partial class PetWindow : IDisposable
         }
     }
 
+#endif
     public void SetClickThrough(bool on)
     {
         FinishRight();
         if(on)HideQuick();
         ClickThrough = on; Br.ClickThroughState = on; St.ClickThrough = on; St.Save();
         if (Handle == IntPtr.Zero) return;
+#if MACOS
+        Native.Through(on);
+#else
         int style = Native.GetWindowLong(Handle, Native.GWL_EXSTYLE);
         if (on) style |= Native.WS_EX_TRANSPARENT; else style &= ~Native.WS_EX_TRANSPARENT;
         Native.SetWindowLong(Handle, Native.GWL_EXSTYLE, style);
+#endif
         EnsureTopMost(true);
     }
 
@@ -780,6 +818,7 @@ sealed partial class PetWindow : IDisposable
         St.TodayKeys = Br.TodayKeys; St.TotalKeys = Br.TotalKeys; St.TodayClicks = Br.TodayClicks;
     }
 
+#if !MACOS
     bool EnumMonCb(IntPtr hMon, IntPtr hdc, ref Native.RECT rc, IntPtr data)
     {
         monList.Add(new Rectangle(rc.Left, rc.Top, rc.Right - rc.Left, rc.Bottom - rc.Top));
@@ -807,6 +846,7 @@ sealed partial class PetWindow : IDisposable
         return new Rectangle(0, 0, 1920, 1040);
     }
 
+#endif
     PointF NormalizeScreenPoint(int x, int y)
     {
         var arr = screenBounds;
@@ -875,12 +915,14 @@ sealed partial class PetWindow : IDisposable
     }
 
     int ActiveIntervalMs() { return Math.Max(8, (int)Math.Round(1000.0 / St.Fps)); }
+#if !MACOS
     void SetHiRes(bool on)
     {
         if (hiResTimerOn == on) return;
         hiResTimerOn = on;
         try { if (on) Native.timeBeginPeriod(1); else Native.timeEndPeriod(1); } catch (Exception) { }
     }
+#endif
     // Only the window thread draws. Skip missed deadlines and coalesce queued frames.
     void PaceFrames()
     {
@@ -911,6 +953,7 @@ sealed partial class PetWindow : IDisposable
         pacingChanged.Set();
     }
 
+#if !MACOS
     void TrimWorkingSet(bool force)
     {
         double now = sw.Elapsed.TotalSeconds;
@@ -923,6 +966,7 @@ sealed partial class PetWindow : IDisposable
         }
         catch (Exception) { }
     }
+#endif
 
     public void Wake()
     {
@@ -1084,9 +1128,13 @@ sealed partial class PetWindow : IDisposable
     }
 
     // ---------------------------------------------------------------- low-level hooks
+#if MACOS
+    [DllImport("XiaoBaHost")] static extern uint GetDoubleClickTime();
+#else
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint vk);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
     [DllImport("user32.dll")] static extern uint GetDoubleClickTime();
+#endif
     bool hotkey,pendingClick;
     PointF clickPoint;
     void SingleClick(){
@@ -1098,6 +1146,7 @@ sealed partial class PetWindow : IDisposable
         if(!Visible)ShowPet();
         Br.Post(new Action(Br.DrawCard));Wake();
     }
+#if !MACOS
     void InstallHooks()
     {
         keepK = KeyboardProc; keepM = MouseProc;
@@ -1153,6 +1202,7 @@ sealed partial class PetWindow : IDisposable
     }
 
     // ---------------------------------------------------------------- gestures
+#endif
     void BeginResize()
     {
         Native.KillTimer(Handle, (IntPtr)ID_HOLD);
@@ -1195,6 +1245,7 @@ sealed partial class PetWindow : IDisposable
         changed = false;
     }
 
+#if !MACOS
     // ---------------------------------------------------------------- native tray icon
     void AddTrayIcon()
     {
@@ -1232,6 +1283,7 @@ sealed partial class PetWindow : IDisposable
         catch (Exception) { return IntPtr.Zero; }
     }
 
+#endif
     // ---------------------------------------------------------------- on-demand native popup menu
     static void AddItem(IntPtr m, uint id, string text, bool chk, bool disabled)
     {
@@ -1351,7 +1403,11 @@ sealed partial class PetWindow : IDisposable
 
             AddSep(root);
             AddItem(root, CMD_AUTO, "开机自启", St.AutoStart, false);
+#if MACOS
+            AddItem(root, CMD_ADMIN, "打开输入监控权限设置", false, false);
+#else
             AddItem(root, CMD_ADMIN, "以管理员身份重启", false, false);
+#endif
             AddItem(root, CMD_QUIT, "退出", false, false);
 
             Native.POINT pt; Native.GetCursorPos(out pt);
@@ -1408,11 +1464,15 @@ sealed partial class PetWindow : IDisposable
         else if (cmd >= CMD_FPS_BASE && cmd < CMD_FPS_BASE + 3) { St.Fps = FpsVals[cmd - CMD_FPS_BASE]; St.Save(); Wake(); }
         else if (cmd == CMD_STAT_RESET) { Br.TodayKeys = 0; Br.TodayClicks = 0; SyncStatsToSettings(); St.Save(); }
         else if (cmd == CMD_AUTO) { St.AutoStart = !St.AutoStart; App.SetAutoStart(St.AutoStart); St.Save(); }
+#if MACOS
+        else if (cmd == CMD_ADMIN) Native.Permissions();
+#else
         else if (cmd == CMD_ADMIN)
         {
             try { Process.Start(new ProcessStartInfo(App.ExePath) { Verb = "runas", UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(App.ExePath) }); Native.DestroyWindow(Handle); }
             catch (Exception) { }
         }
+#endif
         else if (cmd == CMD_QUIT) Native.DestroyWindow(Handle);
     }
 
@@ -1427,21 +1487,28 @@ sealed partial class PetWindow : IDisposable
         {
             for (int id = 1; id <= 6; id++) Native.KillTimer(Handle, (IntPtr)id);
         }
+#if !MACOS
         RemoveTrayIcon();
         if (trayIcon != IntPtr.Zero) { Native.DestroyIcon(trayIcon); trayIcon = IntPtr.Zero; }
         if (hookK != IntPtr.Zero) { Native.UnhookWindowsHookEx(hookK); hookK = IntPtr.Zero; }
         if (hookM != IntPtr.Zero) { Native.UnhookWindowsHookEx(hookM); hookM = IntPtr.Zero; }
+#endif
         if (audio != null) { audio.Dispose(); audio = null; }
+#if !MACOS
         if(hotkey)UnregisterHotKey(Handle,71);
+#endif
         quickSurface.Dispose();
         Br.Stage.Dispose();GifClip.Trim(true);
         Br.Desk.Dispose();
         surface.Dispose();
         SyncStatsToSettings();
+#if !MACOS
         if (Handle != IntPtr.Zero) { Native.DestroyWindow(Handle); Handle = IntPtr.Zero; }
+#endif
     }
 }
 
+#if !MACOS
 static class App
 {
     public static string ExePath = System.Reflection.Assembly.GetEntryAssembly().Location;
@@ -1499,3 +1566,4 @@ static class App
 }
 
 
+#endif

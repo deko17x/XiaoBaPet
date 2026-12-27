@@ -146,8 +146,12 @@ sealed partial class PetWindow
         if(target==0 && value<=0){HideQuick();return;}
         byte alpha=(byte)Math.Max(1,Math.Round(value*255));
         if(quickWindow==IntPtr.Zero){
+#if MACOS
+            quickWindow=Native.QuickPanel();
+#else
             quickWindow=Native.CreateWindowEx(Native.WS_EX_LAYERED|Native.WS_EX_TOOLWINDOW|Native.WS_EX_NOACTIVATE,
                 ClassName,"XiaoBa Quick",Native.WS_POPUP,0,0,1,1,Handle,IntPtr.Zero,Native.GetModuleHandle(null),IntPtr.Zero);
+#endif
             if(quickWindow==IntPtr.Zero)return;
         }
         Rectangle area=CurrentWorkArea();

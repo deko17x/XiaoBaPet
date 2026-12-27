@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <DefineConstants>MACOS</DefineConstants>
+    <StartupObject>App</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <Compile Include="../src/*.cs" Exclude="../src/SystemSense.cs" />
+    <EmbeddedResource Include="../gifs/加油的小八.gif" LogicalName="cheer.gif" />
+    <EmbeddedResource Include="../gifs/吃米饭小八.gif" LogicalName="eat_rice.gif" />
+    <EmbeddedResource Include="../gifs/吃面小八.gif" LogicalName="eat_noodle.gif" />
+    <EmbeddedResource Include="../gifs/吉他弹唱小八.gif" LogicalName="guitar.gif" />
+    <EmbeddedResource Include="../gifs/唱歌小八.gif" LogicalName="sing.gif" />
+    <EmbeddedResource Include="../gifs/夜晚模式下随机触发吓人小八.gif" LogicalName="night_scare.gif" />
+    <EmbeddedResource Include="../gifs/奔跑微笑小八.gif" LogicalName="run_smile.gif" />
+    <EmbeddedResource Include="../gifs/彩蛋.gif" LogicalName="easter1.gif" />
+    <EmbeddedResource Include="../gifs/彩蛋2.gif" LogicalName="easter2.gif" />
+    <EmbeddedResource Include="../gifs/摇摆小八.gif" LogicalName="sway.gif" />
+    <EmbeddedResource Include="../gifs/玩电脑鼠标的小八.gif" LogicalName="pc_mouse.gif" />
+    <EmbeddedResource Include="../gifs/蝴蝶结小八.gif" LogicalName="bow.gif" />
+    <EmbeddedResource Include="../gifs/读书坏笑小八.gif" LogicalName="read_smirk.gif" />
+    <EmbeddedResource Include="../gifs/读书小八.gif" LogicalName="read.gif" />
+    <EmbeddedResource Include="../gifs/长时间不互动表情.gif" LogicalName="long_idle.gif" />
+  </ItemGroup>
+</Project>

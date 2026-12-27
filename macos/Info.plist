@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleExecutable</key><string>XiaoBaPet</string>
+  <key>CFBundleIdentifier</key><string>com.deko17x.XiaoBaPet</string>
+  <key>CFBundleName</key><string>XiaoBaPet</string>
+  <key>CFBundleDisplayName</key><string>小八桌宠</string>
+  <key>CFBundleIconFile</key><string>pet.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0.1</string>
+  <key>CFBundleVersion</key><string>1.0.1</string>
+  <key>LSMinimumSystemVersion</key><string>14.2</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSAudioCaptureUsageDescription</key><string>小八根据系统播放音量切换听歌动作。仅在本机计算峰值，不保存或上传音频。</string>
+</dict></plist>
